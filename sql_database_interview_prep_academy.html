@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL &amp; Database Engineering Interview Prep Academy</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- AlaSQL in-browser SQL engine -->
+  <script src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar and subtle utilities */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .code-area {
+      tab-size: 2;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+  <!-- Top Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-md">
+        <i data-lucide="database" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="font-bold text-sm leading-tight">SQL &amp; DB Academy</h1>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">SWE Interview Mastery</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleTheme()" aria-label="Toggle theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+      </button>
+      <button onclick="toggleMobileDrawer()" aria-label="Open menu" class="p-2.5 rounded-xl bg-indigo-600 text-white">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobileDrawer" class="fixed inset-0 z-50 hidden lg:hidden">
+    <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm" onclick="toggleMobileDrawer()"></div>
+    <aside class="relative w-72 max-w-[85vw] h-full bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white">
+              <i data-lucide="database" class="w-5 h-5"></i>
+            </div>
+            <span class="font-bold text-base">SQL Mastery</span>
+          </div>
+          <button onclick="toggleMobileDrawer()" class="p-2 rounded-lg text-slate-400 hover:text-slate-200">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <nav id="mobileNavLinks" class="space-y-1.5">
+          <button onclick="switchSection('roadmap')" class="w-full text-left px-3.5 py-3 rounded-2xl text-sm font-bold">1. Guided Roadmap</button>
+          <button onclick="switchSection('encyclopedia')" class="w-full text-left px-3.5 py-3 rounded-2xl text-sm font-bold">2. ELI5 &amp; Deep-Dive Q&amp;A</button>
+          <button onclick="switchSection('drills')" class="w-full text-left px-3.5 py-3 rounded-2xl text-sm font-bold">3. Live SQL Coding Drills</button>
+          <button onclick="switchSection('design')" class="w-full text-left px-3.5 py-3 rounded-2xl text-sm font-bold">4. DB Design Interviews</button>
+        </nav>
+      </div>
+      <div id="mobileProgressCard" class="mt-6"></div>
+    </aside>
+  </div>
+
+  <!-- Main Shell -->
+  <div class="flex min-h-screen">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900/95 border-r border-slate-200 dark:border-slate-800/90 p-5 justify-between">
+      <div>
+        <!-- Brand -->
+        <div class="flex items-center justify-between mb-7">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+              <i data-lucide="database" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-base tracking-tight">SQL &amp; DB Prep</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Beginner → Staff SWE</p>
+            </div>
+          </div>
+          <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          </button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mb-2">
+          Curriculum Modules
+        </div>
+        <nav id="desktopNavLinks" class="space-y-1.5">
+          <button onclick="switchSection('roadmap')" class="w-full text-left px-3.5 py-3 rounded-2xl text-sm font-bold">1. Guided Roadmap <span class="block text-[11px] font-normal text-slate-400">Beginner → Staff (6 Stages)</span></button>
+          <button onclick="switchSection('encyclopedia')" class="w-full text-left px-3.5 py-3 rounded-2xl text-sm font-bold">2. ELI5 &amp; Deep-Dive Q&amp;A <span class="block text-[11px] font-normal text-slate-400">Core 4 + Top 12 + Labs</span></button>
+          <button onclick="switchSection('drills')" class="w-full text-left px-3.5 py-3 rounded-2xl text-sm font-bold">3. Live SQL Coding Drills <span class="block text-[11px] font-normal text-slate-400">8 Interactive Challenges</span></button>
+          <button onclick="switchSection('design')" class="w-full text-left px-3.5 py-3 rounded-2xl text-sm font-bold">4. DB Design Interviews <span class="block text-[11px] font-normal text-slate-400">3 Full Schema Walkthroughs</span></button>
+        </nav>
+      </div>
+
+      <!-- Progress Tracker Widget -->
+      <div id="desktopProgressCard" class="rounded-2xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/70 p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+            Interview Readiness
+          </span>
+          <span id="readinessPercent" class="text-xs font-bold text-indigo-600 dark:text-indigo-400">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mb-3">
+          <div id="readinessBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+          <div class="rounded-xl bg-white dark:bg-slate-900/90 p-2 border border-slate-200/60 dark:border-slate-700/60">
+            <div id="statStages" class="font-bold text-slate-800 dark:text-white">0/6</div>
+            <div class="text-slate-500">Stages</div>
+          </div>
+          <div class="rounded-xl bg-white dark:bg-slate-900/90 p-2 border border-slate-200/60 dark:border-slate-700/60">
+            <div id="statQuestions" class="font-bold text-slate-800 dark:text-white">0/14</div>
+            <div class="text-slate-500">Q&amp;As</div>
+          </div>
+          <div class="rounded-xl bg-white dark:bg-slate-900/90 p-2 border border-slate-200/60 dark:border-slate-700/60">
+            <div id="statDrills" class="font-bold text-slate-800 dark:text-white">0/8</div>
+            <div class="text-slate-500">Drills</div>
+          </div>
+        </div>
+        <button onclick="resetProgress()" class="mt-3 w-full text-[11px] text-slate-500 hover:text-rose-500 transition text-center">
+          Reset Progress
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Viewport -->
+    <main class="flex-1 lg:pl-72">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Toast Notification Banner -->
+        <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white text-sm font-medium shadow-xl border border-slate-700/50">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-white"></i>
+          <span id="toastText">Saved!</span>
+        </div>
+
+        <!-- SECTION 1: GUIDED ROADMAP -->
+        <section id="section-roadmap" class="fade-in space-y-6">
+          <div class="rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-700 p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/15">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm mb-3">
+                  <i data-lucide="map" class="w-3.5 h-3.5"></i> Complete 6-Stage SWE Curriculum
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">SQL &amp; Database Roadmap: Beginner to Staff</h2>
+                <p class="mt-2 text-indigo-100 text-sm sm:text-base max-w-2xl">
+                  Every stage pairs a <strong>5-Year-Old Visual Analogy (ELI5)</strong> with a <strong>Senior Engineer Deep-Dive</strong> so you understand both intuition and production internals.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button onclick="switchSection('encyclopedia')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition shadow">
+                  Explore Top Q&amp;As →
+                </button>
+                <button onclick="switchSection('drills')" class="px-4 py-2.5 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/25 text-white font-semibold text-sm transition">
+                  Live SQL Practice
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Global Mode Toggle for Roadmap -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+              <span>Switch explanation lens across all 6 stages:</span>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+              <button onclick="setRoadmapLens('both')" id="lens-both" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm">
+                Side-by-Side (Both)
+              </button>
+              <button onclick="setRoadmapLens('eli5')" id="lens-eli5" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+                🧸 ELI5 Only
+              </button>
+              <button onclick="setRoadmapLens('senior')" id="lens-senior" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300">
+                ⚙️ Senior Deep-Dive
+              </button>
+            </div>
+          </div>
+
+          <!-- Roadmap Cards Container -->
+          <div id="roadmapContainer" class="space-y-5"></div>
+        </section>
+
+        <!-- SECTION 2: ELI5 & DEEP-DIVE ENCYCLOPEDIA -->
+        <section id="section-encyclopedia" class="hidden fade-in space-y-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-2">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Must-Know Interview Bank
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">ELI5 &amp; Senior Deep-Dive Encyclopedia</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Includes your 4 core questions with interactive visualizers + the 10 most frequently asked SWE database questions.
+              </p>
+            </div>
+            <!-- Search & Category Filter -->
+            <div class="flex flex-wrap gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="qaSearchInput" oninput="renderEncyclopedia()" type="text" placeholder="Search questions..." class="pl-9 pr-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-52 sm:w-64" />
+              </div>
+              <select id="qaCategoryFilter" onchange="renderEncyclopedia()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="all">All Categories</option>
+                <option value="core4">⭐ Your 4 Core Questions</option>
+                <option value="querying">Querying &amp; Joins</option>
+                <option value="windows">Window Functions</option>
+                <option value="transactions">ACID &amp; Concurrency</option>
+                <option value="performance">Indexing &amp; Tuning</option>
+                <option value="architecture">Schema &amp; Scaling</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Interactive Visual Lab 1: JOIN Simulator -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Interactive Visual Lab #1</span>
+                <h3 class="text-lg font-bold">JOIN Row Visualizer (INNER vs LEFT vs FULL OUTER)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Click a join type to see exactly which rows survive and where <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">NULL</code> appears.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setJoinSim('INNER')" id="joinBtn-INNER" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">INNER JOIN</button>
+                <button onclick="setJoinSim('LEFT')" id="joinBtn-LEFT" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">LEFT JOIN</button>
+                <button onclick="setJoinSim('FULL')" id="joinBtn-FULL" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">FULL OUTER JOIN</button>
+              </div>
+            </div>
+            <div id="joinSimOutput" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- Interactive Visual Lab 2: Fund Transfer Isolation Simulator -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Interactive Visual Lab #2</span>
+                <h3 class="text-lg font-bold">Fund Transfer Concurrency &amp; Isolation Simulator</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Alice has <strong>$100</strong>. Two transfers of <strong>$80</strong> happen at the exact same millisecond. Watch what happens!</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="runTransferSim('READ_COMMITTED')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25">
+                  Simulate READ COMMITTED (Bug!)
+                </button>
+                <button onclick="runTransferSim('FOR_UPDATE')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25">
+                  Simulate SERIALIZABLE / FOR UPDATE (Safe)
+                </button>
+              </div>
+            </div>
+            <div id="transferSimOutput" class="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4 text-xs sm:text-sm"></div>
+          </div>
+
+          <!-- Q&A Cards List -->
+          <div id="encyclopediaContainer" class="space-y-4"></div>
+        </section>
+
+        <!-- SECTION 3: INTERACTIVE SQL CODING DRILLS & SANDBOX -->
+        <section id="section-drills" class="hidden fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold mb-2">
+                <i data-lucide="terminal" class="w-3.5 h-3.5"></i> Real In-Browser SQL Execution Engine
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Interactive SQL Coding Drills</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Write real SQL queries, execute them live against realistic tables, check your output, or inspect ELI5 hints.
+              </p>
+            </div>
+            <button onclick="resetDatabase()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Sample DB
+            </button>
+          </div>
+
+          <!-- Challenge Selector Pills -->
+          <div id="drillSelectorPills" class="flex flex-wrap gap-2"></div>
+
+          <!-- Main Drill Workspace -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left Column: Problem Description & Schema -->
+            <div class="lg:col-span-5 space-y-4">
+              <div id="drillPromptCard" class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm"></div>
+
+              <!-- Live Table Explorer -->
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="table" class="w-3.5 h-3.5 text-indigo-500"></i> Live Database Tables
+                  </h4>
+                  <div class="flex gap-1" id="schemaTabButtons"></div>
+                </div>
+                <div id="schemaPreviewTable" class="overflow-x-auto text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: SQL Editor & Output Console -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="code-2" class="w-4 h-4 text-indigo-500"></i> SQL Query Editor
+                  </span>
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="toggleDrillHint()" class="px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-500/25">
+                      🧸 ELI5 Hint
+                    </button>
+                    <button onclick="revealDrillSolution()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">
+                      Show Solution
+                    </button>
+                  </div>
+                </div>
+
+                <textarea id="sqlEditor" rows="8" spellcheck="false" class="code-area w-full rounded-2xl bg-slate-950 text-emerald-300 font-mono text-xs sm:text-sm p-4 border border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="SELECT ..."></textarea>
+
+                <!-- Hint / Solution Accordion Box -->
+                <div id="drillHelperBox" class="hidden mt-3 rounded-2xl p-4 text-xs sm:text-sm"></div>
+
+                <!-- Action Buttons -->
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex flex-wrap gap-2">
+                    <button onclick="runUserSQL()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-md shadow-indigo-500/20">
+                      <i data-lucide="play" class="w-4 h-4"></i> Run Query
+                    </button>
+                    <button onclick="validateDrillAnswer()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-md shadow-emerald-500/20">
+                      <i data-lucide="check-circle" class="w-4 h-4"></i> Submit &amp; Verify
+                    </button>
+                  </div>
+                  <span class="text-[11px] text-slate-400">Tip: Press Ctrl/Cmd + Enter to run</span>
+                </div>
+              </div>
+
+              <!-- Query Output Panel -->
+              <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Query Result &amp; Feedback</h4>
+                  <span id="queryExecMeta" class="text-xs text-slate-400">Ready</span>
+                </div>
+                <div id="queryFeedbackBanner" class="hidden mb-3 rounded-2xl p-3.5 text-xs sm:text-sm font-medium"></div>
+                <div id="queryResultContainer" class="overflow-x-auto text-xs">
+                  <div class="text-slate-400 py-6 text-center">Click <strong>Run Query</strong> to see live SQL results here.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: DATABASE DESIGN INTERVIEW SIMULATOR -->
+        <section id="section-design" class="hidden fade-in space-y-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 text-xs font-semibold mb-2">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i> System &amp; Schema Architecture Rounds
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Database Design Interview Simulator</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Walk through end-to-end schema modeling, interactive table relationships, indexing choices, and concurrency bottlenecks.
+            </p>
+          </div>
+
+          <!-- Scenario Tabs -->
+          <div id="designScenarioTabs" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+          <!-- Active Design Walkthrough Container -->
+          <div id="designWorkspace" class="space-y-6"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'sql_prep_academy_v1';
+    let appState = {
+      activeSection: 'roadmap',
+      roadmapLens: 'both',
+      completedStages: [],
+      masteredQuestions: [],
+      solvedDrills: [],
+      activeDrillId: 1,
+      activeSchemaTab: 'transactions',
+      activeDesignId: 'multicurrency',
+      activeDesignTableIdx: 0
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) appState = { ...appState, ...JSON.parse(saved) };
+    } catch (e) { /* ignore storage errors */ }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) { /* ignore */ }
+      updateProgressUI();
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 2. CURRICULUM DATA: 6-STAGE ROADMAP (BEGINNER TO STAFF)
+    // =========================================================================
+    const ROADMAP_STAGES = [
+      {
+        id: 1,
+        level: 'Stage 1 · Beginner',
+        badgeColor: 'emerald',
+        title: 'CRUD, Filtering, NULL Semantics & Aggregations',
+        subtitle: 'Master how SQL processes rows, groups them, and handles "unknown" NULL values.',
+        eli5: 'Imagine a giant box of LEGO bricks sorted by color. WHERE throws away bricks before you put them into color cups. GROUP BY puts bricks into cups by color. HAVING throws away whole cups that have fewer than 3 bricks! And NULL is an empty invisible sticker—you cannot ask "is invisible equal to invisible?", you have to ask "IS IT INVISIBLE?" (IS NULL).',
+        senior: 'SQL logical execution order is: FROM → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT. Because WHERE runs before GROUP BY, it cannot reference aggregate functions; HAVING filters post-aggregation groups. Three-valued logic (TRUE, FALSE, UNKNOWN) makes x = NULL evaluate to UNKNOWN, and NOT IN (1, NULL) returns zero rows because x != NULL is UNKNOWN.',
+        mustKnowQuestions: [
+          'Primary keys, foreign keys, UNIQUE / CHECK / NOT NULL constraints, and choosing exact numeric and timestamp types',
+          'WHERE vs. HAVING (and why SELECT aliases fail in WHERE in standard SQL)',
+          'COUNT(*) vs. COUNT(column_name) vs. COUNT(DISTINCT col)',
+          'DELETE vs. TRUNCATE vs. DROP (WAL logging, rollback, identity reset)',
+          'Why NOT IN fails when the subquery contains a NULL (use NOT EXISTS instead)'
+        ],
+        codeSample: `-- Find customers with > 3 transactions on the same day
+SELECT customer_id, txn_date, COUNT(*) AS cnt
+FROM transactions
+GROUP BY customer_id, txn_date
+HAVING COUNT(*) > 3;`
+      },
+      {
+        id: 2,
+        level: 'Stage 2 · Early-Mid SWE',
+        badgeColor: 'sky',
+        title: 'Joins, Set Operations, Subqueries & CTEs',
+        subtitle: 'Combine relational tables accurately without accidentally multiplying rows.',
+        eli5: 'Think of two class lists: List A has all students, List B has kids who brought lunch. INNER JOIN only keeps kids on BOTH lists. LEFT JOIN keeps ALL kids from List A, writing "NULL" next to kids who forgot lunch. FULL OUTER JOIN keeps every kid from both lists, filling blanks with NULL.',
+        senior: 'Joins execute via Nested Loop, Hash Join, or Merge Join depending on cardinality and indexes. Beware of join fan-out: joining two 1-to-many child tables to the same parent multiplies rows (Cartesian product within keys), inflating SUM/COUNT. Use CTEs (WITH clauses) for readability and recursive traversal, though note older engines materialize CTEs as optimization fences.',
+        mustKnowQuestions: [
+          'INNER JOIN vs. LEFT JOIN vs. FULL OUTER JOIN vs. CROSS JOIN',
+          'Anti-join pattern: Finding rows with zero matches (LEFT JOIN ... WHERE b.id IS NULL vs. NOT EXISTS)',
+          'Join cardinality, NULL extension, and preventing fan-out from inflating aggregates',
+          'Self-joins for hierarchical employee-manager trees & recursive CTEs',
+          'UNION vs. UNION ALL (sort/dedup overhead of UNION)'
+        ],
+        codeSample: `-- Customers who have NEVER placed an order (Anti-Join)
+SELECT c.customer_id, c.name
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_id IS NULL;`
+      },
+      {
+        id: 3,
+        level: 'Stage 3 · Mid-Level SWE',
+        badgeColor: 'indigo',
+        title: 'Window Functions & Analytical SQL',
+        subtitle: 'Compute rankings, running totals, and time-series deltas without collapsing rows.',
+        eli5: 'GROUP BY squishes a whole team into one single summary card. Window functions (OVER) keep every player standing in line, and give each player a magic pair of glasses so they can look at their teammates’ scores, see who is #1, or peek at the person standing right behind them (LAG)!',
+        senior: 'Window functions execute after HAVING and before ORDER BY. PARTITION BY defines the window frame boundary without reducing row cardinality. Understand the difference between ROWS BETWEEN (physical row offsets) and RANGE BETWEEN (logical peer value offsets—default when ORDER BY is present, which can cause unexpected running-total ties).',
+        mustKnowQuestions: [
+          'ROW_NUMBER() vs. RANK() vs. DENSE_RANK() on tied values',
+          'Top-N per group (e.g., 2nd highest salary in every department)',
+          'LAG() and LEAD() for Day-over-Day growth & user sessionization',
+          'Gaps and Islands problem (consecutive login streaks)'
+        ],
+        codeSample: `-- Top 2 highest paid employees per department
+WITH ranked AS (
+  SELECT name, dept, salary,
+         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk
+  FROM employees
+)
+SELECT name, dept, salary FROM ranked WHERE rnk <= 2;`
+      },
+      {
+        id: 4,
+        level: 'Stage 4 · Mid-Senior SWE',
+        badgeColor: 'violet',
+        title: 'Normalization, ACID & Transaction Concurrency',
+        subtitle: 'Protect financial and business invariants when thousands of users write simultaneously.',
+        eli5: 'Imagine two kids trying to buy the last ice cream cone at the exact same second. Isolation levels are the rules for the ice cream shop: "Repeatable Read" means while you are counting your coins, nobody can secretly swap the price tag. "SELECT FOR UPDATE" puts a "RESERVED" sign on that cone until you finish paying!',
+        senior: 'Understand ACID anomalies: Dirty Reads, Non-Repeatable Reads, Phantom Reads, and Write Skew (snapshot isolation anomaly). Choose between Pessimistic Locking (SELECT ... FOR UPDATE ordered deterministically by primary key to prevent deadlocks) and Optimistic Concurrency Control (version column + atomic UPDATE ... WHERE version = v).',
+        mustKnowQuestions: [
+          '1NF, 2NF, 3NF, BCNF — and deliberate denormalization for read-heavy workloads',
+          'Read Uncommitted, Read Committed, Repeatable Read, Serializable',
+          'Which isolation level & locking strategy to use for a bank fund transfer',
+          'How deadlocks happen and how to prevent them (consistent lock ordering)'
+        ],
+        codeSample: `-- Safe Fund Transfer with Deterministic Row Locking
+BEGIN;
+SELECT balance FROM accounts WHERE account_id IN (101, 202) ORDER BY account_id FOR UPDATE;
+UPDATE accounts SET balance = balance - 80 WHERE account_id = 101 AND balance >= 80;
+UPDATE accounts SET balance = balance + 80 WHERE account_id = 202;
+COMMIT;`
+      },
+      {
+        id: 5,
+        level: 'Stage 5 · Senior SWE',
+        badgeColor: 'amber',
+        title: 'Indexing Internals, B+ Trees & Query Plan Tuning',
+        subtitle: 'Turn 12-second full-table scans into 2-millisecond index lookups.',
+        eli5: 'Searching a 1,000-page textbook without an index means reading every single page (Full Table Scan). A B-Tree index is the alphabetical index at the back of the book! A composite index on (Last_Name, First_Name) works if you know the Last Name—but if you only know the First Name, the phonebook cannot help you!',
+        senior: 'B+ Trees store keys in sorted order with linked leaf pages for fast range scans. Understand Clustered (table rows stored in PK leaf order, e.g., InnoDB) vs. Non-Clustered secondary indexes (require key lookup unless it is a Covering Index). Know SARGability: wrapping an indexed column in a function (DATE(created_at)) or leading wildcard (LIKE "%foo") breaks index usage.',
+        mustKnowQuestions: [
+          'Composite index Leftmost Prefix Rule (index on (A, B, C) helps A, AB, ABC—not B or C alone)',
+          'Covering Indexes (Index-Only Scans) vs. Heap Fetches',
+          'Reading EXPLAIN ANALYZE: estimates vs. actual rows, cardinality, scan and join choices',
+          'Statistics, selectivity, index write cost, and validating a tuning change with measured plans',
+          'Why OFFSET 1000000 is slow and how Keyset (Cursor) Pagination fixes it'
+        ],
+        codeSample: `-- SARGable date filter (uses index on created_at) vs non-SARGable
+-- BAD:  WHERE DATE(created_at) = '2026-12-08'
+-- GOOD:
+SELECT * FROM transactions
+WHERE created_at >= '2026-12-08 00:00:00'
+  AND created_at <  '2026-12-09 00:00:00';`
+      },
+      {
+        id: 6,
+        level: 'Stage 6 · Staff / Principal SWE',
+        badgeColor: 'rose',
+        title: 'Partitioning, Sharding, Replication & Distributed SQL',
+        subtitle: 'Scale databases beyond a single machine while preserving reliability.',
+        eli5: 'When one library bookshelf overflows, Partitioning puts drawers inside the same cabinet (2024 drawer, 2025 drawer). Sharding buys 10 separate buildings across town—Users A–C go to Building 1, D–F go to Building 2. Fast, until you have to count books across all 10 buildings!',
+        senior: 'Declarative Partitioning (Range, List, Hash) prunes partitions on a single node, easing index bloat and retention drops. Horizontal Sharding splits data across independent nodes via consistent hashing or directory lookup, introducing distributed transactions (2PC / Saga), cross-shard scatter-gather joins, hot shard keys, and Read Replica replication lag (read-your-writes consistency).',
+        mustKnowQuestions: [
+          'Vertical Scaling vs. Read Replicas vs. Partitioning vs. Horizontal Sharding',
+          'Choosing a Shard Key & solving the "Celebrity / Hot Key" problem',
+          'Transactional Outbox Pattern + CDC (Debezium) for reliable Kafka events',
+          'Zero-downtime schema migrations (Expand-and-Contract pattern)',
+          'Backups, point-in-time recovery, failover, replication lag, and disaster-recovery objectives'
+        ],
+        codeSample: `-- Declarative Range Partitioning by Month for High-Volume Ledger
+CREATE TABLE ledger_postings (
+  posting_id BIGINT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL,
+  amount DECIMAL(19, 4) NOT NULL
+) PARTITION BY RANGE (created_at);`
+      }
+    ];
+
+    // =========================================================================
+    // 3. ENCYCLOPEDIA DATA: 14 MUST-KNOW INTERVIEW QUESTIONS (CORE 4 + TOP 10)
+    // =========================================================================
+    const ENCYCLOPEDIA_QUESTIONS = [
+      {
+        id: 'q1',
+        isCore4: true,
+        category: 'querying',
+        difficulty: 'Beginner',
+        question: '1. Find customers who made more than 3 transactions in a single day.',
+        eli5: 'Imagine putting a sticky note on every receipt with the Customer’s Name and the Date. We stack receipts with the exact same Name + Date together (GROUP BY). Then we count each stack and keep only the stacks taller than 3 receipts (HAVING COUNT(*) > 3)!',
+        seniorAnswer: `Group by both <code>customer_id</code> and the transaction's calendar day, then filter post-aggregation groups with <code>HAVING COUNT(*) &gt; 3</code>. In this app's sample table, <code>txn_date</code> is already a date-only value. In a production timestamp schema, define the reporting timezone first; filtering a day with a half-open timestamp range (<code>&gt;= day_start AND &lt; next_day_start</code>) can preserve an index scan. Also clarify whether failed or reversed transactions count.`,
+        sql: `SELECT
+  customer_id,
+  txn_date,
+  COUNT(*) AS total_txns
+FROM transactions
+WHERE status = 'COMPLETED'
+GROUP BY customer_id, txn_date
+HAVING COUNT(*) > 3;`
+      },
+      {
+        id: 'q2',
+        isCore4: true,
+        category: 'querying',
+        difficulty: 'Beginner',
+        question: '2. What is the difference between INNER JOIN, LEFT JOIN, and FULL OUTER JOIN?',
+        eli5: 'Suppose Table A is "Kids in Class" and Table B is "Kids Who Won a Prize". INNER JOIN shows only kids who are in class AND won a prize. LEFT JOIN shows ALL kids in class—and if they didn’t win a prize, their prize column says NULL. FULL OUTER JOIN shows every kid from both lists, putting NULL wherever someone is missing from the other list.',
+        seniorAnswer: `<ul><li><strong>INNER JOIN:</strong> Returns the intersection—rows where the join predicate matches in both tables.</li><li><strong>LEFT (OUTER) JOIN:</strong> Preserves all rows from the left table; unmatched right-table columns evaluate to <code>NULL</code>. Crucially, putting a filter on the right table inside <code>WHERE</code> converts a LEFT JOIN into an INNER JOIN—keep right-table filters in the <code>ON</code> clause!</li><li><strong>FULL OUTER JOIN:</strong> Preserves all rows from both sides, padding unmatched columns with <code>NULL</code>. (Emulated in MySQL via <code>LEFT JOIN ... UNION ALL ... RIGHT JOIN ... WHERE left.id IS NULL</code>).</li></ul>`,
+        sql: `-- Preserve ALL customers, even those with no orders
+SELECT c.customer_id, c.name, COUNT(o.order_id) AS order_count
+FROM customers c
+LEFT JOIN orders o
+  ON c.customer_id = o.customer_id
+GROUP BY c.customer_id, c.name;`
+      },
+      {
+        id: 'q3',
+        isCore4: true,
+        category: 'transactions',
+        difficulty: 'Senior',
+        question: '3. What are SQL isolation levels, and which one would you use for a fund transfer?',
+        eli5: 'Imagine two people editing the exact same shared Google Doc or withdrawing from the same piggy bank at the same millisecond. Isolation levels decide how strictly the database makes people wait in line. For moving real money, you CANNOT let two people read "$100" at the same time and both withdraw "$80"! You lock the piggy bank row (SELECT ... FOR UPDATE) inside a Repeatable Read or Serializable transaction so one person finishes before the next person looks.',
+        seniorAnswer: `<p>The 4 ANSI isolation levels trade concurrency for consistency:</p>
+        <ul class="list-disc pl-5 my-2 space-y-1">
+          <li><strong>Read Uncommitted:</strong> Allows Dirty Reads (reading uncommitted data that later rolls back). Never used for money.</li>
+          <li><strong>Read Committed (PostgreSQL default):</strong> Prevents dirty reads. An application-side read-then-write can still lose updates; use an atomic conditional debit or lock the row and verify the debit succeeded before crediting the recipient.</li>
+          <li><strong>Repeatable Read (MySQL InnoDB default):</strong> Snapshot isolation prevents non-repeatable reads; however, pure snapshot isolation can still allow <em>Write Skew</em> unless rows are explicitly locked.</li>
+          <li><strong>Serializable:</strong> Guarantees execution equivalence to serial order; throws serialization errors on conflict (requires app retry logic).</li>
+        </ul>
+        <p><strong>Production Choice for Fund Transfer:</strong> Use <code>READ COMMITTED</code> or <code>REPEATABLE READ</code> paired with <strong>pessimistic row-level locks (<code>SELECT ... FOR UPDATE</code>) acquired in deterministic ascending <code>account_id</code> order</strong> (to prevent deadlocks) + an <strong>idempotency key</strong>, OR use <code>SERIALIZABLE</code> with automatic retry on serialization failure.</p>`,
+        sql: `BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+
+-- Lock both accounts in ascending ID order to prevent deadlocks
+SELECT account_id, balance
+FROM accounts
+WHERE account_id IN (101, 202)
+ORDER BY account_id ASC
+FOR UPDATE;
+
+-- Deduct safely (enforce non-negative invariant)
+UPDATE accounts SET balance = balance - 80.00
+WHERE account_id = 101 AND balance >= 80.00
+RETURNING account_id;
+
+-- Application must ROLLBACK unless exactly one row was returned.
+-- Only after that check, credit the destination account:
+
+UPDATE accounts SET balance = balance + 80.00
+WHERE account_id = 202;
+
+COMMIT;`
+      },
+      {
+        id: 'q4',
+        isCore4: true,
+        category: 'architecture',
+        difficulty: 'Senior',
+        question: '4. How would you design a schema for multi-currency accounts?',
+        eli5: 'Never put Dollars and Euros in the same piggy bank! Give every user a separate pocket for each currency (one USD pocket, one EUR pocket). Also, never use decimal floats like 0.1 + 0.2 = 0.300000004—count money in exact cents/sub-units! And instead of just erasing and rewriting the balance number, keep a permanent notebook (Double-Entry Ledger) of every "+$50" and "-$50" so nothing ever vanishes.',
+        seniorAnswer: `<p>Key architectural principles for multi-currency financial systems:</p>
+        <ul class="list-disc pl-5 my-2 space-y-1">
+          <li><strong>Separate Wallet per Currency:</strong> <code>accounts</code> has <code>UNIQUE(user_id, currency_code)</code> so balances are strictly single-currency.</li>
+          <li><strong>Exact Precision:</strong> Use <code>DECIMAL(19, 4)</code> (or <code>BIGINT</code> minor units) — never <code>FLOAT/DOUBLE</code>.</li>
+          <li><strong>Immutable Double-Entry Ledger:</strong> Every movement creates a <code>journal_entries</code> header (with a unique <code>idempotency_key</code> and snapshot <code>fx_rate</code>) and balanced <code>ledger_postings</code> where debits and credits net to zero <em>within each currency</em>. FX entries use explicit clearing accounts; USD and EUR amounts are never added together.</li>
+          <li><strong>Currency Precision:</strong> Define allowed scale and rounding per currency and record any rounding residual explicitly; an FX exchange rate alone does not make amounts in different currencies directly summable.</li>
+          <li><strong>Fast Reads + Auditability:</strong> Maintain a cached <code>balance</code> column (updated atomically under row lock) backed by the append-only ledger for reconciliation.</li>
+        </ul>`,
+        sql: `CREATE TABLE accounts (
+  account_id BIGINT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  currency_code CHAR(3) NOT NULL, -- 'USD', 'EUR', 'INR'
+  balance DECIMAL(19, 4) NOT NULL DEFAULT 0 CHECK (balance >= 0),
+  UNIQUE (user_id, currency_code)
+);
+
+CREATE TABLE journal_entries (
+  journal_id BIGINT PRIMARY KEY,
+  idempotency_key VARCHAR(128) NOT NULL UNIQUE,
+  fx_rate DECIMAL(18, 8), -- locked rate at execution time
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE ledger_postings (
+  posting_id BIGINT PRIMARY KEY,
+  journal_id BIGINT NOT NULL REFERENCES journal_entries(journal_id),
+  account_id BIGINT NOT NULL REFERENCES accounts(account_id),
+  amount DECIMAL(19, 4) NOT NULL -- (+) credit, (-) debit
+);`
+      },
+      {
+        id: 'q5',
+        isCore4: false,
+        category: 'windows',
+        difficulty: 'Mid-Level',
+        question: '5. Explain ROW_NUMBER() vs. RANK() vs. DENSE_RANK() with an example.',
+        eli5: 'Imagine a race where two kids tie for 1st place with 10 seconds, and the next kid finishes in 12 seconds. ROW_NUMBER gives unique jersey numbers (1, 2, 3) randomly breaking ties. RANK gives (1, 1, 3)—it skips 2nd place! DENSE_RANK gives (1, 1, 2)—no numbers are skipped.',
+        seniorAnswer: `All three assign sequential integers over a window partition, differing only in tie handling: <code>ROW_NUMBER()</code> assigns distinct 1, 2, 3, 4; <code>RANK()</code> assigns 1, 1, 3, 4 (leaving gaps); <code>DENSE_RANK()</code> assigns 1, 1, 2, 3 (contiguous). For "Find the Nth highest salary", always use <code>DENSE_RANK()</code> unless explicitly asked for distinct row ordering.`,
+        sql: `SELECT
+  name, salary,
+  ROW_NUMBER() OVER (ORDER BY salary DESC) AS row_num,
+  RANK()       OVER (ORDER BY salary DESC) AS rnk,
+  DENSE_RANK() OVER (ORDER BY salary DESC) AS dense_rnk
+FROM employees;`
+      },
+      {
+        id: 'q6',
+        isCore4: false,
+        category: 'performance',
+        difficulty: 'Senior',
+        question: '6. What is the Composite Index Leftmost Prefix Rule?',
+        eli5: 'Suppose a phonebook is sorted first by City, then by Last Name, then by First Name. If you look up "Austin + Smith", it is super fast! If you only look up "Smith" without knowing the City, the phonebook is useless because Smiths are scattered across every city.',
+        seniorAnswer: `A B+ Tree composite index on <code>(col_a, col_b, col_c)</code> sorts tuples lexicographically. It can accelerate queries filtering on <code>(col_a)</code>, <code>(col_a, col_b)</code>, or <code>(col_a, col_b, col_c)</code>. Queries filtering only on <code>col_b</code> or <code>col_c</code> cannot use the B+ tree root ordering (causing a full scan or expensive index skip scan). Place high-selectivity equality predicates first, and range predicates (<code>&gt;</code>, <code>BETWEEN</code>) last.`,
+        sql: `-- Index: CREATE INDEX idx_orders_user_status_date ON orders(user_id, status, created_at);
+-- Uses full index (equality on user_id & status, range on created_at):
+SELECT * FROM orders
+WHERE user_id = 42 AND status = 'PAID' AND created_at >= '2026-01-01';`
+      },
+      {
+        id: 'q7',
+        isCore4: false,
+        category: 'querying',
+        difficulty: 'Beginner',
+        question: '7. Why does WHERE col NOT IN (SELECT ...) return 0 rows when NULL is present?',
+        eli5: 'If I ask you: "Is your favorite fruit NOT in this bag: [Apple, Mystery_Box]?" Because you don’t know what is inside the Mystery_Box, it MIGHT be your favorite fruit! So you cannot honestly say YES. SQL says UNKNOWN and drops every row!',
+        seniorAnswer: `SQL uses 3-valued logic (TRUE, FALSE, UNKNOWN). <code>x NOT IN (1, NULL)</code> expands to <code>x &lt;&gt; 1 AND x &lt;&gt; NULL</code>. Since <code>x &lt;&gt; NULL</code> evaluates to <code>UNKNOWN</code>, the entire <code>AND</code> expression becomes <code>UNKNOWN</code>, filtering out all rows. Always use <code>NOT EXISTS</code> (which checks boolean row existence and is immune to NULLs) or filter <code>WHERE col IS NOT NULL</code>.`,
+        sql: `-- Safe anti-join immune to NULLs
+SELECT c.customer_id, c.name
+FROM customers c
+WHERE NOT EXISTS (
+  SELECT 1 FROM blacklisted_users b WHERE b.user_id = c.customer_id
+);`
+      },
+      {
+        id: 'q8',
+        isCore4: false,
+        category: 'windows',
+        difficulty: 'Mid-Level',
+        question: '8. How do you find consecutive login streaks (Gaps & Islands problem)?',
+        eli5: 'Imagine logging in on Oct 1, Oct 2, Oct 3 (a 3-day streak), skipping Oct 4, and logging in on Oct 5, Oct 6. If you subtract the row count (1, 2, 3) from the calendar day (Oct 1, Oct 2, Oct 3), all three days land on the exact same anchor date (Sep 30)! Every streak shares its own secret anchor date!',
+        seniorAnswer: `Deduplicate same-day logins first, then subtract <code>ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date)</code> days from <code>login_date</code>. Consecutive dates increment by 1 alongside <code>ROW_NUMBER()</code>, yielding an invariant anchor date per contiguous "island". Group by <code>(user_id, island_anchor)</code> to compute streak length.`,
+        sql: `WITH daily AS (
+  SELECT DISTINCT user_id, CAST(login_at AS DATE) AS d FROM logins
+),
+islands AS (
+  SELECT user_id, d,
+         DATE_SUB(d, INTERVAL ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY d) DAY) AS grp
+  FROM daily
+)
+SELECT user_id, MIN(d) AS streak_start, MAX(d) AS streak_end, COUNT(*) AS streak_days
+FROM islands
+GROUP BY user_id, grp
+HAVING COUNT(*) >= 3;`
+      },
+      {
+        id: 'q9',
+        isCore4: false,
+        category: 'performance',
+        difficulty: 'Senior',
+        question: '9. Why is OFFSET pagination slow at scale, and how do you fix it?',
+        eli5: 'If you tell a librarian "Bring me books #1,000,001 to #1,000,020", the librarian still has to count and walk past the first 1,000,000 books every time! Instead, say "Bring me the next 20 books after Book ID #99842" (Keyset Pagination)—the librarian jumps straight there!',
+        seniorAnswer: `<code>LIMIT 20 OFFSET 1000000</code> forces the database to fetch and discard 1,000,020 index/heap entries (O(N) work) and suffers from page drift when rows are inserted. Replace it with <strong>Keyset (Cursor) Pagination</strong> using a deterministic tie-breaker index <code>(created_at DESC, id DESC)</code>.`,
+        sql: `-- Fast O(log N) Keyset / Cursor Pagination
+SELECT id, created_at, amount
+FROM transactions
+WHERE (created_at, id) < ('2026-12-08 10:00:00', 884210)
+ORDER BY created_at DESC, id DESC
+LIMIT 20;`
+      },
+      {
+        id: 'q10',
+        isCore4: false,
+        category: 'transactions',
+        difficulty: 'Senior',
+        question: '10. What is a Database Deadlock and how do you eliminate it?',
+        eli5: 'Alice holds the red crayon and wants the blue crayon. Bob holds the blue crayon and wants the red crayon. Neither lets go—they freeze forever! If we make a rule that everyone MUST pick up the red crayon BEFORE the blue crayon, a deadlock is impossible!',
+        seniorAnswer: `A deadlock occurs when Transaction A locks Row 1 and waits for Row 2 while Transaction B holds Row 2 and waits for Row 1. Databases detect the wait-for graph cycle and abort one victim transaction. Eliminate deadlocks by acquiring locks in a <strong>canonical global order</strong> (e.g., <code>ORDER BY id ASC</code>), keeping transactions short, and ensuring foreign keys are indexed.`,
+        sql: `-- Always lock multiple IDs in sorted order
+SELECT * FROM inventory WHERE sku_id IN ('SKU-9', 'SKU-2') ORDER BY sku_id ASC FOR UPDATE;`
+      },
+      {
+        id: 'q11',
+        isCore4: false,
+        category: 'architecture',
+        difficulty: 'Mid-Level',
+        question: '11. Normalization (1NF–3NF) vs. Denormalization: When do you break the rules?',
+        eli5: 'Normalization means writing your home address in ONE place so if you move, you only update one card (no mismatched addresses!). Denormalization means copying your city name onto your profile badge so friends can read it super fast without opening your address book.',
+        seniorAnswer: `<strong>1NF:</strong> Atomic columns, no repeating groups. <strong>2NF:</strong> No partial dependencies on composite PKs. <strong>3NF:</strong> No transitive dependencies (non-key attributes depend only on the PK). Normalize for OLTP write integrity; selectively denormalize (e.g., storing <code>order_item_count</code> or historical <code>unit_price_at_purchase</code>) to avoid expensive joins or preserve point-in-time history.`,
+        sql: `-- Point-in-time denormalization: store price_at_purchase on order_items
+CREATE TABLE order_items (
+  order_item_id BIGINT PRIMARY KEY,
+  order_id BIGINT NOT NULL,
+  product_id BIGINT NOT NULL,
+  unit_price_at_purchase DECIMAL(10, 2) NOT NULL -- immune to future catalog price edits!
+);`
+      },
+      {
+        id: 'q12',
+        isCore4: false,
+        category: 'architecture',
+        difficulty: 'Staff',
+        question: '12. Table Partitioning vs. Horizontal Sharding: Key differences & trade-offs.',
+        eli5: 'Partitioning splits one giant filing cabinet into labeled folders inside the SAME room. Sharding puts separate filing cabinets in DIFFERENT buildings across the country.',
+        seniorAnswer: `<strong>Partitioning</strong> splits a large table into physical sub-tables on a <em>single</em> database instance (enabling partition pruning and instant <code>DROP PARTITION</code> retention). <strong>Sharding</strong> distributes rows across <em>multiple independent database nodes</em> for horizontal write/storage scaling, at the cost of cross-shard joins, distributed transactions, and resharding complexity.`,
+        sql: `-- Partition pruning only scans the Q4 2026 physical segment
+SELECT SUM(amount) FROM ledger_postings
+WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
+      }
+    ];
+
+    // =========================================================================
+    // 4. IN-BROWSER SQL ENGINE & 8 PROGRESSIVE CODING DRILLS
+    // =========================================================================
+    function initSampleDatabase() {
+      // Drop existing tables if resetting
+      ['customers', 'transactions', 'employees', 'orders', 'logins'].forEach(t => {
+        try { alasql(`DROP TABLE IF EXISTS ${t}`); } catch (e) {}
+      });
+
+      alasql(`CREATE TABLE customers (customer_id INT, name STRING, city STRING, tier STRING)`);
+      alasql(`INSERT INTO customers VALUES
+        (1, 'Aarav Nair', 'Kochi', 'Gold'),
+        (2, 'Maya Lin', 'Bengaluru', 'Platinum'),
+        (3, 'Liam Carter', 'London', 'Silver'),
+        (4, 'Sofia Patel', 'Mumbai', 'Gold'),
+        (5, 'Noah Kim', 'Seoul', 'Silver')`);
+
+      alasql(`CREATE TABLE transactions (txn_id INT, customer_id INT, txn_date STRING, amount DECIMAL, currency STRING, status STRING)`);
+      alasql(`INSERT INTO transactions VALUES
+        (101, 1, '2026-12-01', 120.00, 'USD', 'COMPLETED'),
+        (102, 1, '2026-12-01', 45.50, 'USD', 'COMPLETED'),
+        (103, 1, '2026-12-01', 89.00, 'USD', 'COMPLETED'),
+        (104, 1, '2026-12-01', 15.00, 'USD', 'COMPLETED'),
+        (105, 1, '2026-12-02', 200.00, 'USD', 'COMPLETED'),
+        (106, 2, '2026-12-01', 500.00, 'EUR', 'COMPLETED'),
+        (107, 2, '2026-12-01', 320.00, 'EUR', 'FAILED'),
+        (108, 2, '2026-12-03', 150.00, 'EUR', 'COMPLETED'),
+        (109, 4, '2026-12-05', 75.00, 'INR', 'COMPLETED'),
+        (110, 4, '2026-12-05', 80.00, 'INR', 'COMPLETED'),
+        (111, 4, '2026-12-05', 90.00, 'INR', 'COMPLETED'),
+        (112, 4, '2026-12-05', 110.00, 'INR', 'COMPLETED'),
+        (113, 4, '2026-12-05', 60.00, 'INR', 'FAILED')`);
+
+      alasql(`CREATE TABLE orders (order_id INT, customer_id INT, total DECIMAL)`);
+      alasql(`INSERT INTO orders VALUES
+        (501, 1, 250.00),
+        (502, 1, 180.00),
+        (503, 2, 920.00),
+        (504, 4, 310.00)`);
+
+      alasql(`CREATE TABLE employees (emp_id INT, name STRING, dept STRING, salary INT, manager_id INT)`);
+      alasql(`INSERT INTO employees VALUES
+        (1, 'Elena Rostova', 'Engineering', 185000, NULL),
+        (2, 'Rohan Verma', 'Engineering', 165000, 1),
+        (3, 'Chloe Zhang', 'Engineering', 165000, 1),
+        (4, 'Marcus Vance', 'Engineering', 140000, 2),
+        (5, 'Priya Menon', 'Product', 160000, NULL),
+        (6, 'David Park', 'Product', 135000, 5),
+        (7, 'Sara Ali', 'Product', 120000, 5)`);
+
+      alasql(`CREATE TABLE logins (user_id INT, login_date STRING)`);
+      alasql(`INSERT INTO logins VALUES
+        (1, '2026-12-01'),
+        (1, '2026-12-02'),
+        (1, '2026-12-03'),
+        (1, '2026-12-06'),
+        (2, '2026-12-02'),
+        (2, '2026-12-04')`);
+    }
+
+    const CODING_DRILLS = [
+      {
+        id: 1,
+        difficulty: 'Beginner',
+        title: 'Customers with > 3 Completed Transactions in a Single Day',
+        prompt: 'Write a query to find <code>customer_id</code>, <code>txn_date</code>, and <code>txn_count</code> for customers who made <strong>more than 3 COMPLETED</strong> transactions on the same day. Order by <code>customer_id ASC</code>.',
+        starterSQL: `SELECT customer_id, txn_date, COUNT(*) AS txn_count\nFROM transactions\n-- Filter COMPLETED and group by customer + day\n`,
+        hintEli5: 'First use WHERE status = \'COMPLETED\' to throw away failed receipts. Then GROUP BY customer_id and txn_date. Finally, use HAVING COUNT(*) > 3 to keep only stacks taller than 3!',
+        solutionSQL: `SELECT customer_id, txn_date, COUNT(*) AS txn_count\nFROM transactions\nWHERE status = 'COMPLETED'\nGROUP BY customer_id, txn_date\nHAVING COUNT(*) > 3\nORDER BY customer_id ASC;`,
+        explanation: 'Note that Customer 4 had 5 total rows on 2026-12-05, but 1 was FAILED—so filtering status = \'COMPLETED\' in WHERE before GROUP BY ensures accurate counting.'
+      },
+      {
+        id: 2,
+        difficulty: 'Beginner',
+        title: 'Customers Who Have Never Placed an Order (Anti-Join)',
+        prompt: 'Return the <code>customer_id</code> and <code>name</code> of all customers in <code>customers</code> who have <strong>zero</strong> rows in the <code>orders</code> table, ordered by <code>customer_id ASC</code>.',
+        starterSQL: `SELECT c.customer_id, c.name\nFROM customers c\n-- Hint: LEFT JOIN orders\n`,
+        hintEli5: 'Line up ALL customers on the left, and attach their orders on the right using LEFT JOIN. Anyone who has no order will have NULL in the order_id spot!',
+        solutionSQL: `SELECT c.customer_id, c.name\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id ASC;`,
+        explanation: 'LEFT JOIN preserves unmatched left rows and pads right columns with NULL. Checking WHERE o.order_id IS NULL isolates customers with zero orders.'
+      },
+      {
+        id: 3,
+        difficulty: 'Mid-Level',
+        title: 'Total Completed Spend per Customer (Including $0 Customers)',
+        prompt: 'Show <code>customer_id</code>, <code>name</code>, and <code>total_spend</code> (sum of <code>amount</code> for <code>COMPLETED</code> transactions; show <code>0</code> if none) for every customer, ordered by <code>total_spend DESC, customer_id ASC</code>.',
+        starterSQL: `SELECT c.customer_id, c.name,\n       COALESCE(SUM(t.amount), 0) AS total_spend\nFROM customers c\nLEFT JOIN transactions t\n  ON c.customer_id = t.customer_id\nGROUP BY c.customer_id, c.name;`,
+        hintEli5: 'If you put status = \'COMPLETED\' inside WHERE, customers with 0 completed transactions disappear! Put AND t.status = \'COMPLETED\' inside the ON clause of your LEFT JOIN instead.',
+        solutionSQL: `SELECT c.customer_id, c.name,\n       COALESCE(SUM(t.amount), 0) AS total_spend\nFROM customers c\nLEFT JOIN transactions t\n  ON c.customer_id = t.customer_id\n AND t.status = 'COMPLETED'\nGROUP BY c.customer_id, c.name\nORDER BY total_spend DESC, c.customer_id ASC;`,
+        explanation: 'Placing right-table predicates inside ON filters rows before the outer join padding, preserving customers like Liam and Noah with 0 spend.'
+      },
+      {
+        id: 4,
+        difficulty: 'Mid-Level',
+        title: '2nd Highest Salary in Each Department (Handling Ties)',
+        prompt: 'Find the <code>dept</code>, <code>name</code>, and <code>salary</code> of employees earning the <strong>2nd highest distinct salary</strong> in their department. Notice Rohan and Chloe tie at 165,000 in Engineering!',
+        starterSQL: `SELECT dept, name, salary\nFROM (\n  SELECT dept, name, salary,\n         -- Use DENSE_RANK() OVER (...)\n         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk\n  FROM employees\n) ranked\nWHERE rnk = 2;`,
+        hintEli5: 'In Engineering, Elena is #1 (185k), and both Rohan & Chloe tie for #2 (165k). DENSE_RANK() gives both Rohan and Chloe rank = 2 without skipping numbers!',
+        solutionSQL: `SELECT dept, name, salary\nFROM (\n  SELECT dept, name, salary,\n         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk\n  FROM employees\n) ranked\nWHERE rnk = 2\nORDER BY dept ASC, name ASC;`,
+        explanation: 'DENSE_RANK() handles ties cleanly so both tied employees at the 2nd highest salary tier are returned.'
+      },
+      {
+        id: 5,
+        difficulty: 'Mid-Level',
+        title: 'Employees Earning More Than Their Manager (Self-Join)',
+        prompt: 'Using the <code>employees</code> table (where <code>manager_id</code> references <code>emp_id</code>), find <code>emp_name</code>, <code>emp_salary</code>, and <code>manager_name</code> for employees who earn strictly more than their direct manager.',
+        starterSQL: `SELECT e.name AS emp_name, e.salary AS emp_salary, m.name AS manager_name\nFROM employees e\nJOIN employees m ON e.manager_id = m.emp_id\n-- Add salary comparison\n`,
+        hintEli5: 'Pretend the employees table is two separate photocopies: copy E (the worker) and copy M (the boss). Match E.manager_id = M.emp_id and check WHERE E.salary > M.salary!',
+        solutionSQL: `SELECT e.name AS emp_name, e.salary AS emp_salary, m.name AS manager_name\nFROM employees e\nJOIN employees m ON e.manager_id = m.emp_id\nWHERE e.salary > m.salary;`,
+        explanation: 'Self-joins alias the same table twice to compare parent-child records on the same row. (In our dataset, no employee currently exceeds their manager, returning 0 rows—a great edge-case verification!).'
+      },
+      {
+        id: 6,
+        difficulty: 'Hard',
+        title: 'Running Total of Completed Transaction Spend per Customer',
+        prompt: 'For all <code>COMPLETED</code> transactions, output <code>txn_id</code>, <code>customer_id</code>, <code>txn_date</code>, <code>amount</code>, and <code>running_total</code> ordered by <code>customer_id ASC, txn_id ASC</code>.',
+        starterSQL: `SELECT txn_id, customer_id, txn_date, amount,\n       -- Add a running SUM window function here\nFROM transactions\n-- Keep only completed transactions\nORDER BY customer_id ASC, txn_id ASC;`,
+        hintEli5: 'SUM(amount) OVER (PARTITION BY customer_id ORDER BY txn_id) keeps a running piggy-bank tally for each customer as each new transaction arrives!',
+        solutionSQL: `SELECT txn_id, customer_id, txn_date, amount,\n       SUM(amount) OVER (PARTITION BY customer_id ORDER BY txn_id) AS running_total\nFROM transactions\nWHERE status = 'COMPLETED'\nORDER BY customer_id ASC, txn_id ASC;`,
+        explanation: 'Ordering by unique txn_id inside the window frame prevents peer-row tie accumulation issues that occur when ordering solely by non-unique dates.'
+      },
+      {
+        id: 7,
+        difficulty: 'Hard',
+        title: 'Transaction Failure Rate % by Currency',
+        prompt: 'Compute <code>currency</code>, <code>total_txns</code>, and <code>failure_rate_pct</code> (rounded to 1 decimal place) across all transactions, ordered by <code>failure_rate_pct DESC</code>.',
+        starterSQL: `SELECT currency,\n       COUNT(*) AS total_txns,\n       -- Count failed rows and calculate a percentage\nFROM transactions\nGROUP BY currency\nORDER BY failure_rate_pct DESC;`,
+        hintEli5: 'Use CASE WHEN status = \'FAILED\' THEN 1 ELSE 0 END inside SUM() to count failed rows, multiply by 100.0 (not integer 100!), and divide by COUNT(*).',
+        solutionSQL: `SELECT currency,\n       COUNT(*) AS total_txns,\n       ROUND(100.0 * SUM(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) / COUNT(*), 1) AS failure_rate_pct\nFROM transactions\nGROUP BY currency\nORDER BY failure_rate_pct DESC;`,
+        explanation: 'Conditional aggregation with CASE WHEN avoids multiple self-joins and multiplying by 100.0 avoids integer division truncation.'
+      },
+      {
+        id: 8,
+        difficulty: 'Hard',
+        title: 'Detect Back-to-Back Consecutive Login Days',
+        prompt: 'From the <code>logins</code> table, find <code>user_id</code> and <code>login_date</code> where the user also logged in on the immediately preceding day (1 day earlier).',
+        starterSQL: `SELECT user_id, login_date\nFROM (\n  SELECT user_id, login_date,\n         -- Use LAG() to get the previous login date\n  FROM logins\n) t\n-- Keep rows exactly one day after prev_date\n;`,
+        hintEli5: 'Use LAG(login_date) to peek at the user’s previous login date on the same row, then check if the gap between prev_date and login_date is 1 day!',
+        solutionSQL: `SELECT user_id, login_date\nFROM (\n  SELECT user_id, login_date,\n         LAG(login_date) OVER (PARTITION BY user_id ORDER BY login_date) AS prev_date\n  FROM logins\n) t\nWHERE DATEDIFF(day, prev_date, login_date) = 1;`,
+        explanation: 'LAG() accesses the prior row in the partition in O(N log N) time without requiring an expensive self-join on date arithmetic.'
+      }
+    ];
+
+    // =========================================================================
+    // 5. DATABASE DESIGN INTERVIEW SCENARIOS
+    // =========================================================================
+    const DESIGN_SCENARIOS = {
+      multicurrency: {
+        id: 'multicurrency',
+        title: 'Multi-Currency Fintech Wallet & Double-Entry Ledger',
+        difficulty: 'Senior / Staff Fintech',
+        summary: 'Design a multi-currency account system (like Wise or Revolut) supporting deposits, P2P transfers, and FX conversions without losing a single cent.',
+        eli5: 'Think of a bank vault where every user has labeled jars for USD, EUR, and INR. Whenever money moves, a strict accountant writes TWO lines in an un-erasable ink book: "-$100 from Alice’s USD jar" and "+$100 to Bob’s USD jar". If the two lines don’t add up to zero, the accountant refuses to close the book!',
+        requirements: [
+          'Users can hold balances in multiple currencies (USD, EUR, INR, GBP).',
+          'Zero floating-point rounding bugs; strict non-negative balance enforcement.',
+          'Idempotent API retries (network retry must never double-charge).',
+          'Full immutable audit trail + fast real-time balance lookup.'
+        ],
+        tables: [
+          {
+            name: 'users',
+            purpose: 'Core identity & KYC status',
+            columns: [
+              { col: 'user_id', type: 'BIGINT', key: 'PK', note: 'Snowflake / UUIDv7 primary key' },
+              { col: 'email', type: 'VARCHAR(255)', key: 'UNIQUE', note: 'Indexed for login lookup' },
+              { col: 'kyc_status', type: 'VARCHAR(20)', key: '', note: 'VERIFIED / PENDING' },
+              { col: 'created_at', type: 'TIMESTAMPTZ', key: '', note: 'UTC timestamp' }
+            ]
+          },
+          {
+            name: 'accounts',
+            purpose: 'One isolated wallet per (user, currency)',
+            columns: [
+              { col: 'account_id', type: 'BIGINT', key: 'PK', note: 'Locked with FOR UPDATE during transfer' },
+              { col: 'user_id', type: 'BIGINT', key: 'FK, UQ1', note: 'References users(user_id)' },
+              { col: 'currency_code', type: 'CHAR(3)', key: 'UQ1', note: 'ISO-4217 (USD, EUR, INR)' },
+              { col: 'available_balance', type: 'DECIMAL(19,4)', key: 'CHECK >= 0', note: 'Cached balance updated atomically' },
+              { col: 'version', type: 'INT', key: '', note: 'Optional optimistic locking counter' }
+            ]
+          },
+          {
+            name: 'journal_entries',
+            purpose: 'Atomic business event & idempotency guard',
+            columns: [
+              { col: 'journal_id', type: 'BIGINT', key: 'PK', note: 'Unique transaction group ID' },
+              { col: 'idempotency_key', type: 'VARCHAR(128)', key: 'UNIQUE', note: 'Prevents duplicate execution on retry' },
+              { col: 'entry_type', type: 'VARCHAR(30)', key: '', note: 'P2P_TRANSFER, FX_SWAP, DEPOSIT' },
+              { col: 'fx_rate', type: 'DECIMAL(18,8)', key: '', note: 'Historical exchange rate snapshot' },
+              { col: 'created_at', type: 'TIMESTAMPTZ', key: 'IDX', note: 'Partition key by month' }
+            ]
+          },
+          {
+            name: 'ledger_postings',
+            purpose: 'Immutable append-only double-entry lines',
+            columns: [
+              { col: 'posting_id', type: 'BIGINT', key: 'PK', note: 'Append-only sequence' },
+              { col: 'journal_id', type: 'BIGINT', key: 'FK, IDX', note: 'References journal_entries' },
+              { col: 'account_id', type: 'BIGINT', key: 'FK, IDX', note: 'Composite idx (account_id, created_at)' },
+              { col: 'amount', type: 'DECIMAL(19,4)', key: '', note: 'Signed: (+) credit, (-) debit; SUM=0' },
+              { col: 'created_at', type: 'TIMESTAMPTZ', key: '', note: 'Never UPDATE or DELETE rows here' }
+            ]
+          }
+        ],
+        tradeoffs: [
+          { q: 'Why store both available_balance on accounts AND ledger_postings?', a: 'Summing millions of ledger rows on every balance check is O(N). Updating available_balance inside the same DB transaction as inserting ledger_postings gives O(1) reads while preserving an immutable audit log for nightly reconciliation.' },
+          { q: 'How do you handle a celebrity/hot merchant account receiving 5,000 txns/sec?', a: 'Row-level locking on a single merchant account row creates lock contention. Fix it by sharding the merchant’s incoming wallet into N sub-accounts (e.g., 16 buckets) and aggregating them asynchronously!' }
+        ]
+      },
+      ticketing: {
+        id: 'ticketing',
+        title: 'Ticketmaster / Seat Reservation System (High Concurrency)',
+        difficulty: 'Mid-Senior System Design',
+        summary: 'Design a concert & stadium seat booking schema where 50,000 fans try to grab the same front-row seats at once without double-booking.',
+        eli5: 'Imagine 100 kids rushing toward 10 musical chairs. When a kid sits down to tie their shoelaces (checkout), we put a 10-minute timer on that chair ("HELD until 4:10 PM"). Nobody else can steal it while the timer runs—and if they don’t pay in 10 minutes, the chair automatically opens back up!',
+        requirements: [
+          'Prevent two users from ever purchasing the exact same (event_id, seat_id).',
+          'Temporary seat hold (TTL 10 minutes) during payment checkout.',
+          'Fast seat map rendering showing AVAILABLE vs HELD vs BOOKED seats.'
+        ],
+        tables: [
+          {
+            name: 'events',
+            purpose: 'Concert / match metadata',
+            columns: [
+              { col: 'event_id', type: 'BIGINT', key: 'PK', note: 'Primary key' },
+              { col: 'title', type: 'VARCHAR(200)', key: '', note: 'Event name' },
+              { col: 'starts_at', type: 'TIMESTAMPTZ', key: 'IDX', note: 'Event start time' }
+            ]
+          },
+          {
+            name: 'event_seats',
+            purpose: 'Per-event seat inventory & lock state',
+            columns: [
+              { col: 'event_seat_id', type: 'BIGINT', key: 'PK', note: 'Unique seat inventory ID' },
+              { col: 'event_id', type: 'BIGINT', key: 'FK, UQ1, IDX', note: 'Composite idx (event_id, status)' },
+              { col: 'seat_label', type: 'VARCHAR(20)', key: 'UQ1', note: 'e.g., "SEC-A-ROW1-12"' },
+              { col: 'status', type: 'VARCHAR(16)', key: '', note: 'AVAILABLE, HELD, BOOKED' },
+              { col: 'held_by_user_id', type: 'BIGINT', key: '', note: 'Owner of active hold' },
+              { col: 'hold_expires_at', type: 'TIMESTAMPTZ', key: 'IDX', note: 'Checked on read & background sweep' }
+            ]
+          },
+          {
+            name: 'bookings',
+            purpose: 'Confirmed ticket purchases',
+            columns: [
+              { col: 'booking_id', type: 'BIGINT', key: 'PK', note: 'Order ID' },
+              { col: 'user_id', type: 'BIGINT', key: 'FK, IDX', note: 'Buyer ID' },
+              { col: 'event_seat_id', type: 'BIGINT', key: 'UNIQUE FK', note: 'DB-level guarantee against double-booking!' },
+              { col: 'payment_intent_id', type: 'VARCHAR(100)', key: 'UNIQUE', note: 'Stripe/PSP idempotency reference' }
+            ]
+          }
+        ],
+        tradeoffs: [
+          { q: 'Pessimistic Lock vs. Optimistic Atomic Update for reserving a seat?', a: 'An atomic conditional update: UPDATE event_seats SET status = \'HELD\', held_by_user_id = :u, hold_expires_at = NOW() + INTERVAL \'10 min\' WHERE event_seat_id = :id AND (status = \'AVAILABLE\' OR (status = \'HELD\' AND hold_expires_at < NOW())). If rows_affected == 1, you won the seat without holding long DB locks!' },
+          { q: 'How do you prevent a zombie payment webhook from booking an expired hold?', a: 'When the payment webhook arrives, verify held_by_user_id = :u AND status = \'HELD\' AND hold_expires_at >= NOW() inside the final booking transaction—otherwise trigger an automatic refund.' }
+        ]
+      },
+      ecommerce: {
+        id: 'ecommerce',
+        title: 'E-Commerce Orders, Catalog & Inventory Reservations',
+        difficulty: 'Mid-Level SWE',
+        summary: 'Model products, shopping carts, immutable order snapshots, and inventory stock without overselling.',
+        eli5: 'When you buy a $20 t-shirt today, we write "$20" directly onto your paper receipt (order_items). That way, if the store raises the t-shirt price to $30 next week, your old receipt still truthfully says $20!',
+        requirements: [
+          'Catalog prices can change daily without mutating historical order totals.',
+          'Prevent inventory stock_count from dropping below zero under flash-sale traffic.',
+          'Support multi-item orders atomically.'
+        ],
+        tables: [
+          {
+            name: 'products',
+            purpose: 'Current live catalog & stock',
+            columns: [
+              { col: 'sku_id', type: 'BIGINT', key: 'PK', note: 'Product variant ID' },
+              { col: 'name', type: 'VARCHAR(255)', key: '', note: 'Product title' },
+              { col: 'current_price', type: 'DECIMAL(10,2)', key: '', note: 'Live storefront price' },
+              { col: 'stock_qty', type: 'INT', key: 'CHECK >= 0', note: 'Database-enforced non-negative stock' }
+            ]
+          },
+          {
+            name: 'orders',
+            purpose: 'Customer order header',
+            columns: [
+              { col: 'order_id', type: 'BIGINT', key: 'PK', note: 'Order ID' },
+              { col: 'customer_id', type: 'BIGINT', key: 'FK, IDX', note: 'Composite idx (customer_id, created_at DESC)' },
+              { col: 'status', type: 'VARCHAR(24)', key: '', note: 'PENDING, PAID, SHIPPED, CANCELLED' },
+              { col: 'grand_total', type: 'DECIMAL(12,2)', key: '', note: 'Denormalized sum for fast order history' }
+            ]
+          },
+          {
+            name: 'order_items',
+            purpose: 'Point-in-time line items (deliberate 3NF exception)',
+            columns: [
+              { col: 'order_item_id', type: 'BIGINT', key: 'PK', note: 'Line item ID' },
+              { col: 'order_id', type: 'BIGINT', key: 'FK, IDX', note: 'References orders(order_id)' },
+              { col: 'sku_id', type: 'BIGINT', key: 'FK', note: 'References products(sku_id)' },
+              { col: 'quantity', type: 'INT', key: 'CHECK > 0', note: 'Units purchased' },
+              { col: 'unit_price_snapshot', type: 'DECIMAL(10,2)', key: '', note: 'Copied from products.current_price at checkout' }
+            ]
+          }
+        ],
+        tradeoffs: [
+          { q: 'Why put CHECK (stock_qty >= 0) directly in the database?', a: 'Application-level "SELECT stock_qty" followed by "UPDATE stock_qty = stock_qty - 1" has a race condition. A single atomic UPDATE products SET stock_qty = stock_qty - :qty WHERE sku_id = :id AND stock_qty >= :qty guarantees zero overselling at the storage engine level.' },
+          { q: 'How do you reliably publish an "OrderPaid" event to Kafka after COMMIT?', a: 'Use the Transactional Outbox Pattern: insert into an outbox_events table inside the exact same DB transaction as the order update, then have a CDC worker (e.g., Debezium) stream committed outbox rows to Kafka.' }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 6. UI RENDERERS & INTERACTIVE CONTROLLERS
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'roadmap', label: '1. Guided Roadmap', sub: 'Beginner → Staff (6 Stages)', icon: 'map' },
+      { id: 'encyclopedia', label: '2. ELI5 & Deep-Dive Q&A', sub: 'Core 4 + Top 12 + Labs', icon: 'book-open' },
+      { id: 'drills', label: '3. Live SQL Coding Drills', sub: '8 Interactive Challenges', icon: 'terminal' },
+      { id: 'design', label: '4. DB Design Interviews', sub: '3 Full Schema Walkthroughs', icon: 'layers' }
+    ];
+
+    function renderNavigation() {
+      const html = NAV_ITEMS.map(item => {
+        const active = appState.activeSection === item.id;
+        return `
+          <button onclick="switchSection('${item.id}')" class="w-full text-left flex items-center gap-3 px-3.5 py-3 rounded-2xl transition ${
+            active
+              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+          }">
+            <i data-lucide="${item.icon}" class="w-5 h-5 shrink-0 ${active ? 'text-white' : 'text-indigo-500'}"></i>
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-bold truncate">${item.label}</div>
+              <div class="text-[11px] truncate ${active ? 'text-indigo-100' : 'text-slate-400'}">${item.sub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+      const desktop = document.getElementById('desktopNavLinks');
+      const mobile = document.getElementById('mobileNavLinks');
+      if (desktop) desktop.innerHTML = html;
+      if (mobile) mobile.innerHTML = html;
+    }
+
+    function switchSection(sectionId) {
+      if (!NAV_ITEMS.some(item => item.id === sectionId)) sectionId = 'roadmap';
+      appState.activeSection = sectionId;
+      ['roadmap', 'encyclopedia', 'drills', 'design'].forEach(id => {
+        const el = document.getElementById(`section-${id}`);
+        if (id === sectionId) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      // Rehydrate section content when it becomes visible. This also recovers
+      // cleanly from stale localStorage state or a browser restoring the page.
+      if (sectionId === 'drills') {
+        renderDrillPrompt();
+        renderSchemaViewer();
+      } else if (sectionId === 'design') {
+        renderDesignSection();
+      }
+      renderNavigation();
+      saveState();
+      lucide.createIcons();
+      // Close mobile drawer if open
+      document.getElementById('mobileDrawer').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileDrawer() {
+      document.getElementById('mobileDrawer').classList.toggle('hidden');
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      lucide.createIcons();
+    }
+
+    function updateProgressUI() {
+      const totalItems = ROADMAP_STAGES.length + ENCYCLOPEDIA_QUESTIONS.length + CODING_DRILLS.length;
+      const doneItems = appState.completedStages.length + appState.masteredQuestions.length + appState.solvedDrills.length;
+      const pct = Math.round((doneItems / totalItems) * 100);
+
+      document.getElementById('readinessPercent').textContent = `${pct}%`;
+      document.getElementById('readinessBar').style.width = `${pct}%`;
+      document.getElementById('statStages').textContent = `${appState.completedStages.length}/${ROADMAP_STAGES.length}`;
+      document.getElementById('statQuestions').textContent = `${appState.masteredQuestions.length}/${ENCYCLOPEDIA_QUESTIONS.length}`;
+      document.getElementById('statDrills').textContent = `${appState.solvedDrills.length}/${CODING_DRILLS.length}`;
+    }
+
+    function resetProgress() {
+      appState.completedStages = [];
+      appState.masteredQuestions = [];
+      appState.solvedDrills = [];
+      saveState();
+      renderRoadmap();
+      renderEncyclopedia();
+      renderDrillPills();
+      showToast('Progress reset to 0%');
+    }
+
+    // --- SECTION 1 RENDERER: ROADMAP ---
+    function setRoadmapLens(lens) {
+      appState.roadmapLens = lens;
+      ['both', 'eli5', 'senior'].forEach(l => {
+        const btn = document.getElementById(`lens-${l}`);
+        if (l === lens) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-indigo-600 dark:text-white shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+        }
+      });
+      renderRoadmap();
+    }
+
+    function toggleStageComplete(stageId) {
+      const idx = appState.completedStages.indexOf(stageId);
+      if (idx === -1) {
+        appState.completedStages.push(stageId);
+        showToast(`Stage ${stageId} marked complete!`);
+      } else {
+        appState.completedStages.splice(idx, 1);
+      }
+      saveState();
+      renderRoadmap();
+      lucide.createIcons();
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById('roadmapContainer');
+      const lens = appState.roadmapLens;
+
+      container.innerHTML = ROADMAP_STAGES.map(stage => {
+        const isDone = appState.completedStages.includes(stage.id);
+        const showEli5 = lens === 'both' || lens === 'eli5';
+        const showSenior = lens === 'both' || lens === 'senior';
+
+        return `
+          <article class="rounded-3xl bg-white dark:bg-slate-900 border ${isDone ? 'border-emerald-500/50' : 'border-slate-200 dark:border-slate-800'} p-5 sm:p-6 shadow-sm transition">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                    ${stage.level}
+                  </span>
+                  ${isDone ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">✓ Completed</span>' : ''}
+                </div>
+                <h3 class="text-lg sm:text-xl font-extrabold">${stage.title}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">${stage.subtitle}</p>
+              </div>
+              <button onclick="toggleStageComplete(${stage.id})" class="self-start sm:self-center px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                isDone
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-500'
+              }">
+                <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-4 h-4"></i>
+                ${isDone ? 'Mastered' : 'Mark Stage Complete'}
+              </button>
+            </div>
+
+            <!-- ELI5 & Senior Dual Cards -->
+            <div class="grid grid-cols-1 ${lens === 'both' ? 'md:grid-cols-2' : ''} gap-4 mb-4">
+              ${showEli5 ? `
+                <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 p-4">
+                  <div class="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1.5 flex items-center gap-1.5">
+                    <span>🧸</span> Explain Like I'm 5 (Visual Intuition)
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${stage.eli5}</p>
+                </div>
+              ` : ''}
+              ${showSenior ? `
+                <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/20 p-4">
+                  <div class="text-xs font-bold text-indigo-800 dark:text-indigo-300 mb-1.5 flex items-center gap-1.5">
+                    <span>⚙️</span> Senior Engineer Deep-Dive
+                  </div>
+                  <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${stage.senior}</p>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Interview Questions + Code Blueprint -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-6 rounded-2xl bg-slate-50 dark:bg-slate-950/70 p-4 border border-slate-200/70 dark:border-slate-800">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Top Interview Questions in This Stage</div>
+                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                  ${stage.mustKnowQuestions.map(q => `<li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">•</span><span>${q}</span></li>`).join('')}
+                </ul>
+              </div>
+              <div class="lg:col-span-6 rounded-2xl bg-slate-950 p-4 border border-slate-800 overflow-x-auto">
+                <div class="text-[11px] font-mono text-slate-400 mb-1.5">Pattern Blueprint</div>
+                <pre class="text-xs font-mono text-emerald-300 leading-relaxed">${escapeHtml(stage.codeSample)}</pre>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // --- SECTION 2 RENDERER: ENCYCLOPEDIA & INTERACTIVE LABS ---
+    function setJoinSim(type) {
+      ['INNER', 'LEFT', 'FULL'].forEach(t => {
+        const btn = document.getElementById(`joinBtn-${t}`);
+        btn.className = t === type
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      });
+
+      const leftTable = [
+        { id: 1, name: 'Aarav' },
+        { id: 2, name: 'Maya' },
+        { id: 3, name: 'Liam (No Orders)' }
+      ];
+      const rightTable = [
+        { order_id: 'O-90', cust_id: 1, amt: '$120' },
+        { order_id: 'O-91', cust_id: 2, amt: '$500' },
+        { order_id: 'O-92', cust_id: 99, amt: '$75 (Orphan)' }
+      ];
+
+      let resultRows = [];
+      let summary = '';
+      if (type === 'INNER') {
+        summary = 'Only matching IDs (1 & 2) appear. Liam and Orphan Order O-92 are dropped.';
+        resultRows = [
+          { id: '1', name: 'Aarav', order: 'O-90', amt: '$120' },
+          { id: '2', name: 'Maya', order: 'O-91', amt: '$500' }
+        ];
+      } else if (type === 'LEFT') {
+        summary = 'ALL left rows kept. Liam stays with NULL order columns. Orphan O-92 is dropped.';
+        resultRows = [
+          { id: '1', name: 'Aarav', order: 'O-90', amt: '$120' },
+          { id: '2', name: 'Maya', order: 'O-91', amt: '$500' },
+          { id: '3', name: 'Liam', order: 'NULL', amt: 'NULL' }
+        ];
+      } else {
+        summary = 'ALL rows from BOTH tables kept. Unmatched sides are padded with NULL.';
+        resultRows = [
+          { id: '1', name: 'Aarav', order: 'O-90', amt: '$120' },
+          { id: '2', name: 'Maya', order: 'O-91', amt: '$500' },
+          { id: '3', name: 'Liam', order: 'NULL', amt: 'NULL' },
+          { id: 'NULL', name: 'NULL', order: 'O-92 (cust 99)', amt: '$75' }
+        ];
+      }
+
+      document.getElementById('joinSimOutput').innerHTML = `
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-950/70 p-3.5 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-bold mb-2 text-indigo-500">Left Table: Customers</div>
+          <table class="w-full text-xs text-left">
+            <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400"><th class="py-1">id</th><th>name</th></tr></thead>
+            <tbody>${leftTable.map(r => `<tr class="border-b border-slate-200/50 dark:border-slate-800/50"><td class="py-1 font-mono">${r.id}</td><td>${r.name}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-950/70 p-3.5 border border-slate-200 dark:border-slate-800">
+          <div class="text-xs font-bold mb-2 text-purple-500">Right Table: Orders</div>
+          <table class="w-full text-xs text-left">
+            <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400"><th class="py-1">order</th><th>cust_id</th><th>amt</th></tr></thead>
+            <tbody>${rightTable.map(r => `<tr class="border-b border-slate-200/50 dark:border-slate-800/50"><td class="py-1 font-mono">${r.order_id}</td><td class="font-mono">${r.cust_id}</td><td>${r.amt}</td></tr>`).join('')}</tbody>
+          </table>
+        </div>
+        <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-500/10 p-3.5 border border-indigo-200 dark:border-indigo-500/30">
+          <div class="text-xs font-bold mb-1 text-indigo-700 dark:text-indigo-300">${type} JOIN Result</div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-300 mb-2">${summary}</p>
+          <table class="w-full text-xs text-left">
+            <thead><tr class="border-b border-indigo-200 dark:border-indigo-500/30 text-slate-500"><th class="py-1">id</th><th>name</th><th>order</th><th>amt</th></tr></thead>
+            <tbody>${resultRows.map(r => `
+              <tr class="border-b border-indigo-200/40 dark:border-indigo-500/20">
+                <td class="py-1 font-mono ${r.id === 'NULL' ? 'text-rose-500 font-bold' : ''}">${r.id}</td>
+                <td class="${r.name === 'NULL' ? 'text-rose-500 font-bold' : ''}">${r.name}</td>
+                <td class="font-mono ${r.order === 'NULL' ? 'text-rose-500 font-bold' : ''}">${r.order}</td>
+                <td class="${r.amt === 'NULL' ? 'text-rose-500 font-bold' : ''}">${r.amt}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function runTransferSim(mode) {
+      const box = document.getElementById('transferSimOutput');
+      if (mode === 'READ_COMMITTED') {
+        box.innerHTML = `
+          <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold mb-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4"></i> Race Condition Under READ COMMITTED (Without Row Locks):
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs">
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="font-bold text-indigo-500 mb-1">Thread A (Transfer $80 to Bob)</div>
+              <div>t=1ms: SELECT balance → sees <strong>$100</strong></div>
+              <div>t=2ms: 100 >= 80 is TRUE!</div>
+              <div>t=4ms: SET balance = 100 - 80 = <strong>$20</strong></div>
+            </div>
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+              <div class="font-bold text-purple-500 mb-1">Thread B (Transfer $80 to Charlie)</div>
+              <div>t=1ms: SELECT balance → also sees <strong>$100</strong>!</div>
+              <div>t=3ms: 100 >= 80 is TRUE!</div>
+              <div class="text-rose-500 font-bold">t=5ms: SET balance = 100 - 80 = $20 (Lost Update! $160 sent from $100!)</div>
+            </div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold mb-2">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> Safe Execution with SELECT ... FOR UPDATE / SERIALIZABLE:
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs">
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/30">
+              <div class="font-bold text-indigo-500 mb-1">Thread A (Acquires Row Lock First)</div>
+              <div>t=1ms: SELECT ... FOR UPDATE → Locks Alice ($100)</div>
+              <div>t=3ms: Deducts $80 → New balance = <strong>$20</strong></div>
+              <div class="text-emerald-500">t=4ms: COMMIT (Releases lock)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-500/30">
+              <div class="font-bold text-purple-500 mb-1">Thread B (Waits on Lock)</div>
+              <div>t=1ms: SELECT ... FOR UPDATE → Blocked waiting...</div>
+              <div>t=4ms: Wakes up → reads fresh balance <strong>$20</strong></div>
+              <div class="text-emerald-500 font-bold">t=5ms: 20 >= 80 is FALSE → Cleanly Rejects Overdraft!</div>
+            </div>
+          </div>
+        `;
+      }
+      lucide.createIcons();
+    }
+
+    function toggleMasteredQuestion(qId) {
+      const idx = appState.masteredQuestions.indexOf(qId);
+      if (idx === -1) {
+        appState.masteredQuestions.push(qId);
+        showToast('Question marked mastered!');
+      } else {
+        appState.masteredQuestions.splice(idx, 1);
+      }
+      saveState();
+      renderEncyclopedia();
+      lucide.createIcons();
+    }
+
+    function renderEncyclopedia() {
+      const search = (document.getElementById('qaSearchInput')?.value || '').toLowerCase();
+      const cat = document.getElementById('qaCategoryFilter')?.value || 'all';
+
+      const filtered = ENCYCLOPEDIA_QUESTIONS.filter(item => {
+        const matchCat = cat === 'all' || (cat === 'core4' && item.isCore4) || item.category === cat;
+        const matchText = !search || item.question.toLowerCase().includes(search) || item.eli5.toLowerCase().includes(search) || item.seniorAnswer.toLowerCase().includes(search);
+        return matchCat && matchText;
+      });
+
+      const container = document.getElementById('encyclopediaContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl bg-white dark:bg-slate-900 p-8 text-center text-slate-500 border border-slate-200 dark:border-slate-800">No matching interview questions found.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const mastered = appState.masteredQuestions.includes(item.id);
+        return `
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border ${item.isCore4 ? 'border-indigo-500/40' : 'border-slate-200 dark:border-slate-800'} p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                ${item.isCore4 ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">⭐ Core Prompt Question</span>' : ''}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.difficulty}</span>
+              </div>
+              <button onclick="toggleMasteredQuestion('${item.id}')" class="self-start sm:self-center px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                mastered
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+              }">
+                ${mastered ? '✓ Mastered' : 'Mark Learned'}
+              </button>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-extrabold mb-3">${item.question}</h3>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- ELI5 Side -->
+              <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 p-4">
+                <div class="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1.5">🧸 Explain Like I'm 5</div>
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${item.eli5}</p>
+              </div>
+
+              <!-- Senior Answer Side -->
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4">
+                <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">🎯 Interview-Ready Answer</div>
+                <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${item.seniorAnswer}</div>
+              </div>
+            </div>
+
+            <div class="mt-4 rounded-2xl bg-slate-950 p-4 border border-slate-800 overflow-x-auto">
+              <pre class="text-xs font-mono text-emerald-300 leading-relaxed">${escapeHtml(item.sql)}</pre>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- SECTION 3 RENDERER: INTERACTIVE SQL CODING DRILLS ---
+    function renderDrillPills() {
+      const container = document.getElementById('drillSelectorPills');
+      container.innerHTML = CODING_DRILLS.map(d => {
+        const active = appState.activeDrillId === d.id;
+        const solved = appState.solvedDrills.includes(d.id);
+        return `
+          <button onclick="selectDrill(${d.id})" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-indigo-600 border-indigo-600 text-white shadow'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400'
+          }">
+            ${solved ? '<span class="text-emerald-400">✓</span>' : `<span>#${d.id}</span>`}
+            <span>${d.difficulty}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDrill(id) {
+      const drill = CODING_DRILLS.find(d => d.id === Number(id)) || CODING_DRILLS[0];
+      appState.activeDrillId = drill.id;
+      document.getElementById('sqlEditor').value = drill.starterSQL;
+      document.getElementById('drillHelperBox').classList.add('hidden');
+      document.getElementById('queryFeedbackBanner').classList.add('hidden');
+      document.getElementById('queryResultContainer').innerHTML = `<div class="text-slate-400 py-6 text-center">Click <strong>Run Query</strong> to see live SQL results here.</div>`;
+      document.getElementById('queryExecMeta').textContent = 'Ready';
+      renderDrillPills();
+      renderDrillPrompt();
+      saveState();
+      lucide.createIcons();
+    }
+
+    function renderDrillPrompt() {
+      const drill = CODING_DRILLS.find(d => d.id === Number(appState.activeDrillId)) || CODING_DRILLS[0];
+      appState.activeDrillId = drill.id;
+      const solved = appState.solvedDrills.includes(drill.id);
+      const target = document.getElementById('drillPromptCard');
+      if (!target) return;
+      target.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+            Challenge #${drill.id} · ${drill.difficulty}
+          </span>
+          ${solved ? '<span class="text-xs font-bold text-emerald-500">✓ Solved</span>' : ''}
+        </div>
+        <h3 class="text-lg font-extrabold mb-2">${drill.title}</h3>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${drill.prompt}</p>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+          <button onclick="stepDrill(-1)" ${drill.id === CODING_DRILLS[0].id ? 'disabled' : ''}
+            class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:border-indigo-400">
+            ← Previous
+          </button>
+          <span class="text-[11px] text-slate-400">${drill.id} of ${CODING_DRILLS.length}</span>
+          <button onclick="stepDrill(1)" ${drill.id === CODING_DRILLS[CODING_DRILLS.length - 1].id ? 'disabled' : ''}
+            class="px-3 py-2 rounded-xl text-xs font-semibold ${solved ? 'bg-emerald-600 text-white hover:bg-emerald-500' : 'bg-indigo-600 text-white hover:bg-indigo-500'} disabled:opacity-40 disabled:cursor-not-allowed">
+            ${solved ? 'Next Challenge →' : 'Next →'}
+          </button>
+        </div>
+      `;
+    }
+
+    function stepDrill(direction) {
+      const currentIndex = CODING_DRILLS.findIndex(d => d.id === Number(appState.activeDrillId));
+      const nextIndex = Math.min(CODING_DRILLS.length - 1, Math.max(0, currentIndex + direction));
+      if (nextIndex !== currentIndex) selectDrill(CODING_DRILLS[nextIndex].id);
+    }
+
+    const SAMPLE_TABLES = ['customers', 'transactions', 'orders', 'employees', 'logins'];
+
+    function restoreMissingSampleTables() {
+      const missing = SAMPLE_TABLES.filter(table => {
+        try {
+          alasql(`SELECT * FROM ${table} LIMIT 0`);
+          return false;
+        } catch (e) {
+          return true;
+        }
+      });
+      if (missing.length === 0) return false;
+      initSampleDatabase();
+      showToast(`Restored sample tables: ${missing.join(', ')}`);
+      return true;
+    }
+
+    function renderSchemaViewer(tableName) {
+      restoreMissingSampleTables();
+      const tables = ['transactions', 'customers', 'orders', 'employees', 'logins'];
+      const requestedTable = tableName || appState.activeSchemaTab;
+      appState.activeSchemaTab = tables.includes(requestedTable) ? requestedTable : 'transactions';
+      const tabsTarget = document.getElementById('schemaTabButtons');
+      const previewTarget = document.getElementById('schemaPreviewTable');
+      if (!tabsTarget || !previewTarget) return;
+      tabsTarget.innerHTML = tables.map(t => `
+        <button onclick="renderSchemaViewer('${t}')" class="px-2 py-1 rounded-lg text-[11px] font-mono font-semibold ${
+          appState.activeSchemaTab === t
+            ? 'bg-indigo-600 text-white'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+        }">${t}</button>
+      `).join('');
+
+      try {
+        const rows = alasql(`SELECT * FROM ${appState.activeSchemaTab}`);
+        previewTarget.innerHTML = buildHtmlTable(rows);
+      } catch (e) {
+        previewTarget.innerHTML = `<div class="text-rose-500">${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function toggleDrillHint() {
+      const drill = CODING_DRILLS.find(d => d.id === appState.activeDrillId);
+      const box = document.getElementById('drillHelperBox');
+      box.className = 'mt-3 rounded-2xl p-4 text-xs sm:text-sm bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-amber-900 dark:text-amber-200';
+      box.innerHTML = `<strong>🧸 ELI5 Hint:</strong> ${drill.hintEli5}`;
+    }
+
+    function revealDrillSolution() {
+      const drill = CODING_DRILLS.find(d => d.id === appState.activeDrillId);
+      document.getElementById('sqlEditor').value = drill.solutionSQL;
+      const box = document.getElementById('drillHelperBox');
+      box.className = 'mt-3 rounded-2xl p-4 text-xs sm:text-sm bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-slate-700 dark:text-slate-200';
+      box.innerHTML = `<strong>💡 Senior Takeaway:</strong> ${drill.explanation}`;
+      runUserSQL();
+    }
+
+    function runUserSQL() {
+      restoreMissingSampleTables();
+      const sql = document.getElementById('sqlEditor').value.trim();
+      const resultContainer = document.getElementById('queryResultContainer');
+      const meta = document.getElementById('queryExecMeta');
+
+      if (!sql) {
+        resultContainer.innerHTML = `<div class="text-amber-500 py-4 text-center">Please enter a SQL query first.</div>`;
+        return null;
+      }
+
+      const t0 = performance.now();
+      try {
+        const res = alasql(sql);
+        const dt = (performance.now() - t0).toFixed(1);
+        const rows = Array.isArray(res) ? (Array.isArray(res[res.length - 1]) ? res[res.length - 1] : res) : [];
+        meta.textContent = `${rows.length} row(s) · ${dt} ms`;
+        resultContainer.innerHTML = buildHtmlTable(rows);
+        return rows;
+      } catch (err) {
+        meta.textContent = 'Syntax / Runtime Error';
+        resultContainer.innerHTML = `
+          <div class="rounded-2xl bg-rose-500/10 border border-rose-500/30 p-3.5 text-rose-600 dark:text-rose-400 font-mono text-xs">
+            <strong>SQL Error:</strong> ${escapeHtml(err.message)}
+          </div>`;
+        return null;
+      }
+    }
+
+    function validateDrillAnswer() {
+      const userRows = runUserSQL();
+      if (!userRows) return;
+
+      const drill = CODING_DRILLS.find(d => d.id === appState.activeDrillId);
+      const expectedRows = alasql(drill.solutionSQL);
+      const feedback = document.getElementById('queryFeedbackBanner');
+      feedback.classList.remove('hidden');
+
+      const normalize = (rows) => JSON.stringify(rows.map(r => Object.values(r)));
+      if (normalize(userRows) === normalize(expectedRows)) {
+        feedback.className = 'mb-3 rounded-2xl p-3.5 text-xs sm:text-sm font-medium bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300';
+        feedback.innerHTML = `✅ <strong>Spot on!</strong> Your query matches the expected interview output. <span class="block mt-1 text-xs opacity-90">${drill.explanation}</span>`;
+        if (!appState.solvedDrills.includes(drill.id)) {
+          appState.solvedDrills.push(drill.id);
+          saveState();
+          renderDrillPills();
+          renderDrillPrompt();
+          showToast(`Challenge #${drill.id} Solved!`);
+        }
+      } else {
+        feedback.className = 'mb-3 rounded-2xl p-3.5 text-xs sm:text-sm font-medium bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-300';
+        feedback.innerHTML = `⚠️ <strong>Not quite yet.</strong> Your query returned <strong>${userRows.length}</strong> row(s), while the expected output has <strong>${expectedRows.length}</strong> row(s) with specific columns/ordering. Check column names, filters, or click <em>ELI5 Hint</em>.`;
+      }
+    }
+
+    function resetDatabase() {
+      initSampleDatabase();
+      renderSchemaViewer();
+      showToast('Sample database reset to clean state');
+    }
+
+    // --- SECTION 4 RENDERER: DATABASE DESIGN INTERVIEW SIMULATOR ---
+    function selectDesignScenario(id) {
+      appState.activeDesignId = id;
+      appState.activeDesignTableIdx = 0;
+      saveState();
+      renderDesignSection();
+      lucide.createIcons();
+    }
+
+    function selectDesignTable(idx) {
+      appState.activeDesignTableIdx = idx;
+      renderDesignSection();
+      lucide.createIcons();
+    }
+
+    function renderDesignSection() {
+      const tabsContainer = document.getElementById('designScenarioTabs');
+      const workspace = document.getElementById('designWorkspace');
+      if (!tabsContainer || !workspace) return;
+      const scenarios = Object.values(DESIGN_SCENARIOS);
+      if (!DESIGN_SCENARIOS[appState.activeDesignId]) appState.activeDesignId = scenarios[0].id;
+      const activeScenario = DESIGN_SCENARIOS[appState.activeDesignId];
+      if (!Number.isInteger(Number(appState.activeDesignTableIdx)) || Number(appState.activeDesignTableIdx) < 0 || Number(appState.activeDesignTableIdx) >= activeScenario.tables.length) {
+        appState.activeDesignTableIdx = 0;
+      } else {
+        appState.activeDesignTableIdx = Number(appState.activeDesignTableIdx);
+      }
+
+      tabsContainer.innerHTML = scenarios.map(sc => {
+        const active = sc.id === appState.activeDesignId;
+        return `
+          <button onclick="selectDesignScenario('${sc.id}')" class="text-left p-4 rounded-2xl border transition ${
+            active
+              ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-500/20'
+              : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-indigo-400'
+          }">
+            <div class="text-[11px] font-bold uppercase tracking-wider ${active ? 'text-indigo-200' : 'text-indigo-500'}">${sc.difficulty}</div>
+            <div class="font-extrabold text-sm sm:text-base mt-0.5">${sc.title}</div>
+          </button>
+        `;
+      }).join('');
+
+      const activeSc = activeScenario;
+      const activeTable = activeSc.tables[appState.activeDesignTableIdx] || activeSc.tables[0];
+
+      workspace.innerHTML = `
+        <!-- Overview & ELI5 Metaphor -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-xl font-extrabold">${activeSc.title}</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">${activeSc.summary}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 p-4">
+              <div class="text-xs font-bold text-amber-800 dark:text-amber-300 mb-1">🧸 ELI5 Architecture Metaphor</div>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${activeSc.eli5}</p>
+            </div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4">
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1.5">📋 Non-Negotiable Requirements</div>
+              <ul class="space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                ${activeSc.requirements.map(r => `<li>• ${r}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Schema & ER Explorer -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h4 class="text-base font-extrabold">Interactive Schema &amp; Index Explorer</h4>
+              <p class="text-xs text-slate-500">Click any table below to inspect columns, data types, keys, and index rationale.</p>
+            </div>
+          </div>
+
+          <!-- Table Cards Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+            ${activeSc.tables.map((t, idx) => `
+              <button onclick="selectDesignTable(${idx})" class="p-3 rounded-2xl border text-left transition ${
+                idx === appState.activeDesignTableIdx
+                  ? 'bg-indigo-50 dark:bg-indigo-500/15 border-indigo-500 ring-1 ring-indigo-500'
+                  : 'bg-slate-50 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-slate-400'
+              }">
+                <div class="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+                  <i data-lucide="table-2" class="w-3.5 h-3.5"></i> ${t.name}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1 line-clamp-2">${t.purpose}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Active Table Column Specification -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+            <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800/80 flex items-center justify-between">
+              <span class="font-mono text-xs font-bold">TABLE ${activeTable.name}</span>
+              <span class="text-xs text-slate-500">${activeTable.purpose}</span>
+            </div>
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-400 text-xs">
+                  <th class="py-2.5 px-4">Column</th>
+                  <th class="py-2.5 px-4">Data Type</th>
+                  <th class="py-2.5 px-4">Constraints / Indexes</th>
+                  <th class="py-2.5 px-4">Design Rationale</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${activeTable.columns.map(c => `
+                  <tr class="border-b border-slate-100 dark:border-slate-800/60">
+                    <td class="py-2.5 px-4 font-mono font-semibold text-indigo-600 dark:text-indigo-300">${c.col}</td>
+                    <td class="py-2.5 px-4 font-mono text-xs text-emerald-600 dark:text-emerald-400">${c.type}</td>
+                    <td class="py-2.5 px-4">${c.key ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono text-[11px] font-bold">${c.key}</span>` : '—'}</td>
+                    <td class="py-2.5 px-4 text-xs text-slate-600 dark:text-slate-300">${c.note}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Senior Follow-up Trade-off Questions -->
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+          <h4 class="text-base font-extrabold flex items-center gap-2">
+            <i data-lucide="message-square-code" class="w-5 h-5 text-purple-500"></i>
+            Senior Interviewer Follow-Up Questions &amp; Trade-Offs
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${activeSc.tradeoffs.map(tf => `
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4">
+                <div class="font-bold text-xs sm:text-sm text-indigo-600 dark:text-indigo-400 mb-1.5">Q: ${tf.q}</div>
+                <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${tf.a}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- HELPERS ---
+    function buildHtmlTable(rows) {
+      if (!rows || rows.length === 0) {
+        return `<div class="py-4 text-center text-slate-400 text-xs">Query returned 0 rows.</div>`;
+      }
+      const cols = Object.keys(rows[0]);
+      return `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 text-slate-500">
+              ${cols.map(c => `<th class="py-2 px-3 font-mono font-bold text-[11px]">${escapeHtml(c)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(row => `
+              <tr class="border-b border-slate-100 dark:border-slate-800/50 hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                ${cols.map(c => {
+                  const val = row[c];
+                  return `<td class="py-1.5 px-3 font-mono text-xs ${val === null || val === undefined ? 'text-rose-400 italic' : ''}">${val === null || val === undefined ? 'NULL' : escapeHtml(String(val))}</td>`;
+                }).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 7. BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Paint navigation before database setup so a sample-data error cannot
+      // leave the curriculum sidebar empty.
+      renderNavigation();
+      try {
+        initSampleDatabase();
+      } catch (error) {
+        console.error('Could not initialize the sample database:', error);
+      }
+      renderRoadmap();
+      setJoinSim('LEFT');
+      runTransferSim('READ_COMMITTED');
+      renderEncyclopedia();
+      renderDrillPills();
+      selectDrill(appState.activeDrillId || 1);
+      renderSchemaViewer('transactions');
+      renderDesignSection();
+      switchSection(appState.activeSection || 'roadmap');
+      updateProgressUI();
+
+      // Keyboard shortcut Ctrl/Cmd + Enter to run SQL
+      document.getElementById('sqlEditor').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runUserSQL();
+        }
+      });
+
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
