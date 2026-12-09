@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-M2EX0BL6D9"></script>
   <script>
@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- AlaSQL in-browser SQL engine -->
-  <script src="https://cdn.jsdelivr.net/npm/alasql@4.4.0/dist/alasql.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/alasql@4.23.5/dist/alasql.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/alasql@4.23.5/dist/alasql.min.js'"></script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -61,9 +61,72 @@
       tab-size: 2;
       line-height: 1.55;
     }
+    .welcome-screen {
+      background: radial-gradient(circle at 50% 0%, #e9edff 0, transparent 48%), #f7f8fc;
+      transition: opacity .42s ease, transform .55s cubic-bezier(.2,.8,.2,1), filter .42s ease;
+    }
+    .welcome-screen.is-leaving { opacity: 0; transform: translateY(-24px) scale(.985); filter: blur(4px); pointer-events: none; }
+    .quote-reveal { animation: quoteReveal 1.15s cubic-bezier(.2,.8,.2,1) both; }
+    .welcome-cta { animation: ctaReveal .75s .7s ease-out both; }
+    .welcome-cta button { will-change: transform; transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease, background-color .2s ease; }
+    .welcome-cta button:hover { animation: buttonLeap .62s cubic-bezier(.2,.8,.2,1); box-shadow: 0 22px 42px -18px rgba(79,70,229,.62); }
+    .welcome-cta button:active { transform: translateY(-2px) scale(1.01); }
+    #academyApp.academy-enter { animation: academyArrive .62s cubic-bezier(.2,.8,.2,1) both; }
+    .motivation-copy .bounce-letter { display: inline-block; transform-origin: center bottom; }
+    .motivation-copy:hover .bounce-letter { animation: letterBounce .56s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--letter-index) * 6ms); }
+    @keyframes quoteReveal {
+      from { opacity: 0; transform: translateY(22px); filter: blur(5px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes ctaReveal {
+      from { opacity: 0; transform: translateY(10px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes buttonLeap {
+      0%, 100% { transform: translateY(0) scale(1); }
+      42% { transform: translateY(-13px) scale(1.045); }
+      72% { transform: translateY(2px) scale(.995); }
+    }
+    @keyframes academyArrive {
+      from { opacity: 0; transform: translateY(28px) scale(.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes letterBounce {
+      0%, 100% { transform: translateY(0); }
+      32% { transform: translateY(-8px); }
+      58% { transform: translateY(1px); }
+      78% { transform: translateY(-2px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white transition-colors duration-200">
+
+  <!-- Quote-first welcome screen -->
+  <section id="welcomeScreen" class="welcome-screen min-h-screen flex items-center justify-center px-5 py-12" aria-labelledby="welcomeTitle">
+      <div class="w-full max-w-4xl rounded-[2rem] border border-white bg-white/90 p-7 sm:p-14 shadow-[0_30px_90px_-48px_rgba(30,41,59,.32)] backdrop-blur-xl">
+      <div class="mb-10 flex items-center gap-3 text-indigo-700">
+        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-lg text-white" aria-hidden="true">✦</span>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[.2em] text-indigo-500">SQL &amp; Database Academy</p>
+          <h1 id="welcomeTitle" class="text-sm font-semibold text-slate-500">A little reminder before you begin</h1>
+        </div>
+      </div>
+      <blockquote class="quote-reveal border-l-2 border-indigo-500 pl-5 sm:pl-8 text-slate-800">
+        <p class="text-2xl font-semibold leading-snug tracking-tight sm:text-4xl sm:leading-tight">“The first time you played that game, it was difficult. You lost within seconds. You tried again, failed again—and eventually, you finished it.”</p>
+        <p id="motivationCopy" class="motivation-copy mt-7 max-w-2xl text-lg font-medium leading-relaxed text-slate-600 sm:text-xl" aria-label="Fail. Learn. Try again. With practice, hard things become familiar. No billionaire got there overnight; success takes years of action and patience. Keep going. You can do it.">Fail. Learn. Try again.<br>With practice, hard things become familiar.<br>No billionaire got there overnight; success takes years of action and patience.<br><span class="font-semibold text-slate-800">Keep going. You can do it.</span></p>
+        <footer class="mt-6 text-xs font-bold uppercase tracking-[.18em] text-indigo-600">Progress comes from showing up</footer>
+      </blockquote>
+      <div class="welcome-cta mt-9 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+        <button onclick="enterAcademy(this)" class="inline-flex items-center gap-2 rounded-2xl bg-indigo-600 px-6 py-4 text-base font-bold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+          Let’s put some action into improving our knowledge <span aria-hidden="true">→</span>
+        </button>
+        <span class="text-sm text-slate-500">Your SQL practice starts here.</span>
+      </div>
+    </div>
+  </section>
 
   <!-- Top Mobile Header -->
   <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
@@ -115,7 +178,7 @@
   </div>
 
   <!-- Main Shell -->
-  <div class="flex min-h-screen">
+  <div id="academyApp" class="hidden flex min-h-screen" style="display:none">
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-slate-900/95 border-r border-slate-200 dark:border-slate-800/90 p-5 justify-between">
       <div>
@@ -440,11 +503,59 @@
       if (saved) appState = { ...appState, ...JSON.parse(saved) };
     } catch (e) { /* ignore storage errors */ }
 
+    function enterAcademy(button) {
+      const welcome = document.getElementById('welcomeScreen');
+      const app = document.getElementById('academyApp');
+      if (button) button.disabled = true;
+      if (welcome) welcome.classList.add('is-leaving');
+      window.setTimeout(() => {
+        if (welcome) welcome.classList.add('hidden');
+        if (app) {
+          app.classList.remove('hidden');
+          app.style.display = 'flex';
+          app.classList.add('academy-enter');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 360);
+    }
+
+    function prepareMotivationHover() {
+      const paragraph = document.getElementById('motivationCopy');
+      if (!paragraph || paragraph.dataset.bounceReady === 'true') return;
+      const walker = document.createTreeWalker(paragraph, window.NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      while (walker.nextNode()) textNodes.push(walker.currentNode);
+      let letterIndex = 0;
+      textNodes.forEach(node => {
+        const fragment = document.createDocumentFragment();
+        Array.from(node.nodeValue).forEach(character => {
+          if (/\s/.test(character)) {
+            fragment.appendChild(document.createTextNode(character));
+            return;
+          }
+          const letter = document.createElement('span');
+          letter.className = 'bounce-letter';
+          letter.setAttribute('aria-hidden', 'true');
+          letter.style.setProperty('--letter-index', letterIndex++);
+          letter.textContent = character;
+          fragment.appendChild(letter);
+        });
+        node.parentNode.replaceChild(fragment, node);
+      });
+      paragraph.dataset.bounceReady = 'true';
+    }
+
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) { /* ignore */ }
       updateProgressUI();
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
     }
 
     function showToast(msg) {
@@ -827,7 +938,53 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
     // =========================================================================
     // 4. IN-BROWSER SQL ENGINE & 8 PROGRESSIVE CODING DRILLS
     // =========================================================================
+    const SAMPLE_TABLE_DATA = {
+      customers: [
+        { customer_id: 1, name: 'Aarav Nair', city: 'Kochi', tier: 'Gold' },
+        { customer_id: 2, name: 'Maya Lin', city: 'Bengaluru', tier: 'Platinum' },
+        { customer_id: 3, name: 'Liam Carter', city: 'London', tier: 'Silver' },
+        { customer_id: 4, name: 'Sofia Patel', city: 'Mumbai', tier: 'Gold' },
+        { customer_id: 5, name: 'Noah Kim', city: 'Seoul', tier: 'Silver' }
+      ],
+      transactions: [
+        { txn_id: 101, customer_id: 1, txn_date: '2026-12-01', amount: 120, currency: 'USD', status: 'COMPLETED' },
+        { txn_id: 102, customer_id: 1, txn_date: '2026-12-01', amount: 45.5, currency: 'USD', status: 'COMPLETED' },
+        { txn_id: 103, customer_id: 1, txn_date: '2026-12-01', amount: 89, currency: 'USD', status: 'COMPLETED' },
+        { txn_id: 104, customer_id: 1, txn_date: '2026-12-01', amount: 15, currency: 'USD', status: 'COMPLETED' },
+        { txn_id: 105, customer_id: 1, txn_date: '2026-12-02', amount: 200, currency: 'USD', status: 'COMPLETED' },
+        { txn_id: 106, customer_id: 2, txn_date: '2026-12-01', amount: 500, currency: 'EUR', status: 'COMPLETED' },
+        { txn_id: 107, customer_id: 2, txn_date: '2026-12-01', amount: 320, currency: 'EUR', status: 'FAILED' },
+        { txn_id: 108, customer_id: 2, txn_date: '2026-12-03', amount: 150, currency: 'EUR', status: 'COMPLETED' },
+        { txn_id: 109, customer_id: 4, txn_date: '2026-12-05', amount: 75, currency: 'INR', status: 'COMPLETED' },
+        { txn_id: 110, customer_id: 4, txn_date: '2026-12-05', amount: 80, currency: 'INR', status: 'COMPLETED' },
+        { txn_id: 111, customer_id: 4, txn_date: '2026-12-05', amount: 90, currency: 'INR', status: 'COMPLETED' },
+        { txn_id: 112, customer_id: 4, txn_date: '2026-12-05', amount: 110, currency: 'INR', status: 'COMPLETED' },
+        { txn_id: 113, customer_id: 4, txn_date: '2026-12-05', amount: 60, currency: 'INR', status: 'FAILED' }
+      ],
+      orders: [
+        { order_id: 501, customer_id: 1, total_amount: 250 },
+        { order_id: 502, customer_id: 1, total_amount: 180 },
+        { order_id: 503, customer_id: 2, total_amount: 920 },
+        { order_id: 504, customer_id: 4, total_amount: 310 }
+      ],
+      employees: [
+        { emp_id: 1, name: 'Elena Rostova', dept: 'Engineering', salary: 185000, manager_id: null },
+        { emp_id: 2, name: 'Rohan Verma', dept: 'Engineering', salary: 165000, manager_id: 1 },
+        { emp_id: 3, name: 'Chloe Zhang', dept: 'Engineering', salary: 165000, manager_id: 1 },
+        { emp_id: 4, name: 'Marcus Vance', dept: 'Engineering', salary: 140000, manager_id: 2 },
+        { emp_id: 5, name: 'Priya Menon', dept: 'Product', salary: 160000, manager_id: null },
+        { emp_id: 6, name: 'David Park', dept: 'Product', salary: 135000, manager_id: 5 },
+        { emp_id: 7, name: 'Sara Ali', dept: 'Product', salary: 120000, manager_id: 5 }
+      ],
+      logins: [
+        { user_id: 1, login_date: '2026-12-01' }, { user_id: 1, login_date: '2026-12-02' },
+        { user_id: 1, login_date: '2026-12-03' }, { user_id: 1, login_date: '2026-12-06' },
+        { user_id: 2, login_date: '2026-12-02' }, { user_id: 2, login_date: '2026-12-04' }
+      ]
+    };
+
     function initSampleDatabase() {
+      if (typeof window.alasql !== 'function') return false;
       // Drop existing tables if resetting
       ['customers', 'transactions', 'employees', 'orders', 'logins'].forEach(t => {
         try { alasql(`DROP TABLE IF EXISTS ${t}`); } catch (e) {}
@@ -857,7 +1014,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
         (112, 4, '2026-12-05', 110.00, 'INR', 'COMPLETED'),
         (113, 4, '2026-12-05', 60.00, 'INR', 'FAILED')`);
 
-      alasql(`CREATE TABLE orders (order_id INT, customer_id INT, total DECIMAL)`);
+      alasql(`CREATE TABLE orders (order_id INT, customer_id INT, total_amount DECIMAL)`);
       alasql(`INSERT INTO orders VALUES
         (501, 1, 250.00),
         (502, 1, 180.00),
@@ -882,6 +1039,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
         (1, '2026-12-06'),
         (2, '2026-12-02'),
         (2, '2026-12-04')`);
+      return true;
     }
 
     const CODING_DRILLS = [
@@ -920,10 +1078,10 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
         difficulty: 'Mid-Level',
         title: '2nd Highest Salary in Each Department (Handling Ties)',
         prompt: 'Find the <code>dept</code>, <code>name</code>, and <code>salary</code> of employees earning the <strong>2nd highest distinct salary</strong> in their department. Notice Rohan and Chloe tie at 165,000 in Engineering!',
-        starterSQL: `SELECT dept, name, salary\nFROM (\n  SELECT dept, name, salary,\n         -- Use DENSE_RANK() OVER (...)\n         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk\n  FROM employees\n) ranked\nWHERE rnk = 2;`,
-        hintEli5: 'In Engineering, Elena is #1 (185k), and both Rohan & Chloe tie for #2 (165k). DENSE_RANK() gives both Rohan and Chloe rank = 2 without skipping numbers!',
-        solutionSQL: `SELECT dept, name, salary\nFROM (\n  SELECT dept, name, salary,\n         DENSE_RANK() OVER (PARTITION BY dept ORDER BY salary DESC) AS rnk\n  FROM employees\n) ranked\nWHERE rnk = 2\nORDER BY dept ASC, name ASC;`,
-        explanation: 'DENSE_RANK() handles ties cleanly so both tied employees at the 2nd highest salary tier are returned.'
+        starterSQL: `SELECT e.dept, e.name, e.salary\nFROM employees e\nWHERE (\n  SELECT COUNT(DISTINCT higher.salary)\n  FROM employees higher\n  WHERE higher.dept = e.dept\n    AND higher.salary > e.salary\n) = 1\nORDER BY e.dept, e.name;`,
+        hintEli5: 'Count how many different salary levels are above each person in their department. Exactly one higher level means they are in the second-highest tier; ties at that tier all qualify.',
+        solutionSQL: `SELECT e.dept, e.name, e.salary\nFROM employees e\nWHERE (\n  SELECT COUNT(DISTINCT higher.salary)\n  FROM employees higher\n  WHERE higher.dept = e.dept\n    AND higher.salary > e.salary\n) = 1\nORDER BY e.dept ASC, e.name ASC;`,
+        explanation: 'Counting distinct higher salary tiers returns every employee tied at the second-highest distinct salary. The correlated-subquery form also runs in the in-browser SQL engine.'
       },
       {
         id: 5,
@@ -960,10 +1118,10 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
         difficulty: 'Hard',
         title: 'Detect Back-to-Back Consecutive Login Days',
         prompt: 'From the <code>logins</code> table, find <code>user_id</code> and <code>login_date</code> where the user also logged in on the immediately preceding day (1 day earlier).',
-        starterSQL: `SELECT user_id, login_date\nFROM (\n  SELECT user_id, login_date,\n         -- Use LAG() to get the previous login date\n  FROM logins\n) t\n-- Keep rows exactly one day after prev_date\n;`,
-        hintEli5: 'Use LAG(login_date) to peek at the user’s previous login date on the same row, then check if the gap between prev_date and login_date is 1 day!',
-        solutionSQL: `SELECT user_id, login_date\nFROM (\n  SELECT user_id, login_date,\n         LAG(login_date) OVER (PARTITION BY user_id ORDER BY login_date) AS prev_date\n  FROM logins\n) t\nWHERE DATEDIFF(day, prev_date, login_date) = 1;`,
-        explanation: 'LAG() accesses the prior row in the partition in O(N log N) time without requiring an expensive self-join on date arithmetic.'
+        starterSQL: `SELECT DISTINCT current.user_id, current.login_date\nFROM logins current\nJOIN logins previous\n  ON previous.user_id = current.user_id\n-- Keep pairs exactly one day apart\nORDER BY current.user_id, current.login_date;`,
+        hintEli5: 'Match each login to another login by the same user, then use DATEDIFF to keep the pairs exactly one day apart.',
+        solutionSQL: `SELECT DISTINCT current.user_id, current.login_date\nFROM logins current\nJOIN logins previous\n  ON previous.user_id = current.user_id\n AND DATEDIFF('day', previous.login_date, current.login_date) = 1\nORDER BY current.user_id ASC, current.login_date ASC;`,
+        explanation: 'The self-join expresses the previous-day relationship directly. DATEDIFF counts calendar-day boundaries, and DISTINCT protects against duplicate same-day logins.'
       }
     ];
 
@@ -1184,7 +1342,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
       }
       renderNavigation();
       saveState();
-      lucide.createIcons();
+      refreshIcons();
       // Close mobile drawer if open
       document.getElementById('mobileDrawer').classList.add('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1196,7 +1354,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
 
     function toggleTheme() {
       document.documentElement.classList.toggle('dark');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function updateProgressUI() {
@@ -1246,7 +1404,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
       }
       saveState();
       renderRoadmap();
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function renderRoadmap() {
@@ -1440,7 +1598,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
           </div>
         `;
       }
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function toggleMasteredQuestion(qId) {
@@ -1453,7 +1611,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
       }
       saveState();
       renderEncyclopedia();
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function renderEncyclopedia() {
@@ -1544,7 +1702,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
       renderDrillPills();
       renderDrillPrompt();
       saveState();
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function renderDrillPrompt() {
@@ -1585,6 +1743,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
     const SAMPLE_TABLES = ['customers', 'transactions', 'orders', 'employees', 'logins'];
 
     function restoreMissingSampleTables() {
+      if (typeof window.alasql !== 'function') return false;
       const missing = SAMPLE_TABLES.filter(table => {
         try {
           alasql(`SELECT * FROM ${table} LIMIT 0`);
@@ -1594,8 +1753,17 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
         }
       });
       if (missing.length === 0) return false;
-      initSampleDatabase();
-      showToast(`Restored sample tables: ${missing.join(', ')}`);
+      try {
+        initSampleDatabase();
+        const stillMissing = SAMPLE_TABLES.filter(table => {
+          try { alasql(`SELECT * FROM ${table} LIMIT 0`); return false; }
+          catch (e) { return true; }
+        });
+        if (stillMissing.length === 0) showToast(`Restored sample tables: ${missing.join(', ')}`);
+        else console.error(`Sample tables still unavailable: ${stillMissing.join(', ')}`);
+      } catch (error) {
+        console.error('Could not restore sample tables:', error);
+      }
       return true;
     }
 
@@ -1615,12 +1783,16 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
         }">${t}</button>
       `).join('');
 
+      let rows;
+      let usingFallback = false;
       try {
-        const rows = alasql(`SELECT * FROM ${appState.activeSchemaTab}`);
-        previewTarget.innerHTML = buildHtmlTable(rows);
+        if (typeof window.alasql !== 'function') throw new Error('SQL engine is unavailable');
+        rows = alasql(`SELECT * FROM ${appState.activeSchemaTab}`);
       } catch (e) {
-        previewTarget.innerHTML = `<div class="text-rose-500">${escapeHtml(e.message)}</div>`;
+        rows = SAMPLE_TABLE_DATA[appState.activeSchemaTab] || [];
+        usingFallback = true;
       }
+      previewTarget.innerHTML = `${usingFallback ? '<p class="mb-2 text-[11px] text-amber-700">Showing built-in sample rows. SQL execution needs a connection to the AlaSQL CDN.</p>' : ''}${buildHtmlTable(rows)}`;
     }
 
     function toggleDrillHint() {
@@ -1640,10 +1812,16 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
     }
 
     function runUserSQL() {
-      restoreMissingSampleTables();
       const sql = document.getElementById('sqlEditor').value.trim();
       const resultContainer = document.getElementById('queryResultContainer');
       const meta = document.getElementById('queryExecMeta');
+
+      if (typeof window.alasql !== 'function') {
+        meta.textContent = 'SQL engine unavailable';
+        resultContainer.innerHTML = `<div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 text-amber-800">The in-browser SQL engine could not load. The sample tables are still available above. Check the network connection or refresh to retry the AlaSQL CDN.</div>`;
+        return null;
+      }
+      restoreMissingSampleTables();
 
       if (!sql) {
         resultContainer.innerHTML = `<div class="text-amber-500 py-4 text-center">Please enter a SQL query first.</div>`;
@@ -1652,6 +1830,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
 
       const t0 = performance.now();
       try {
+        if (typeof window.alasql !== 'function') throw new Error('The AlaSQL engine did not load. Refresh the page or check network access.');
         const res = alasql(sql);
         const dt = (performance.now() - t0).toFixed(1);
         const rows = Array.isArray(res) ? (Array.isArray(res[res.length - 1]) ? res[res.length - 1] : res) : [];
@@ -1706,13 +1885,13 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
       appState.activeDesignTableIdx = 0;
       saveState();
       renderDesignSection();
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function selectDesignTable(idx) {
       appState.activeDesignTableIdx = idx;
       renderDesignSection();
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function renderDesignSection() {
@@ -1877,6 +2056,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
     // 7. BOOTSTRAP APPLICATION
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      prepareMotivationHover();
       // Paint navigation before database setup so a sample-data error cannot
       // leave the curriculum sidebar empty.
       renderNavigation();
@@ -1904,7 +2084,7 @@ WHERE created_at >= '2026-10-01' AND created_at < '2027-01-01';`
         }
       });
 
-      lucide.createIcons();
+      refreshIcons();
     });
   </script>
 </body>
